@@ -1,0 +1,83 @@
+<div class="login-page">
+
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2"/>
+      <path d="m3 7 9 6 9-6"/>
+    </symbol>
+
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="11" width="14" height="9" rx="2"/>
+      <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+    </symbol>
+
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12 5 5 9-10"/>
+    </symbol>
+  </svg>
+
+  <div class="card">
+
+    <img
+      class="logo"
+      src="clickbait-logo2.png"
+      alt="ClickBait Logo">
+
+    <h1>Welcome</h1>
+
+    <p class="lead">
+      Sign in to your ClickBait workspace.
+      Employees and managers all sign in here.
+    </p>
+    <div class="error-message" *ngIf="loginForm.invalid && loginForm.touched">
+      {{error}}
+    </div>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="group">
+        <label for="email">Work email</label>
+
+        <div class="field">
+          <svg class="i">
+            <use href="#i-mail"></use>
+          </svg>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="name@company.com">
+        </div>
+      </div>
+
+      <div class="group">
+        <label for="password">Password</label>
+
+        <div class="field">
+          <svg class="i">
+            <use href="#i-lock"></use>
+          </svg>
+
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Enter your password">
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="check">
+          <input type="checkbox">
+          <span>Remember me</span>
+        </label>
+
+        <a class="link" href="#">Forgot password?</a>
+      </div>
+
+      <button [disabled]="loginForm.invalid" class="btn" type="submit">
+        Sign in
+      </button>
+    </form>
+
+  </div>
+</div>
