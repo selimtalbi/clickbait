@@ -29,7 +29,7 @@
       Sign in to your ClickBait workspace.
       Employees and managers all sign in here.
     </p>
-    <div class="error-message" *ngIf="loginForm.invalid && loginForm.touched">
+    <div class="error-message" *ngIf="invalide">
       {{error}}
     </div>
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">

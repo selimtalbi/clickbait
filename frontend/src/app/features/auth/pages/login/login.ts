@@ -2,6 +2,8 @@ import { NgIf } from '@angular/common';
 import { Component,inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth';
+import { ChangeDetectorRef } from '@angular/core';
+
 
 @Component({
   imports: [ReactiveFormsModule,NgIf],
@@ -10,8 +12,9 @@ import { AuthService } from '../../../../core/services/auth';
   templateUrl: './login.html',
 })
 export class Login {
-  error = 'Please fill in all required fields correctly.'
-  constructor(private authService : AuthService){}
+  error = 'Invalid Credentials';
+  invalide = false
+  constructor(private authService : AuthService,private cdr : ChangeDetectorRef){}
   private fb = inject(FormBuilder);
 
   loginForm = this.fb.group({
@@ -25,10 +28,14 @@ export class Login {
       const password = this.loginForm.value.password!;
       this.authService.login(email,password).subscribe({
         next:(res) => {
+          this.invalide = false;
+          this.cdr.detectChanges();// Force Angular UI refresh after HTTP error
+          this.authService.saveToken(res.token);
           console.log(res);
         },
         error:(err) => {
-          this.error = 'Invalid Credentials';
+          this.invalide = true ;
+          this.cdr.detectChanges();// Force Angular UI refresh after HTTP error
         }
       })
     }
