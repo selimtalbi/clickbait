@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Enums ─────────────
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYE
+}
+
+enum StatutEntreprise {
+  ACTIVE
+  SUSPENDUE
+}
+
+enum StatutCampagne {
+  BROUILLON
+  PROGRAMMEE
+  EN_COURS
+  TERMINEE
+}
+
+// ───────────── Organisation ─────────────
+
+model Entreprise {
+  id           Int              @id @default(autoincrement())
+  nom          String           @unique
+  secteur      String?
+  statut       StatutEntreprise @default(ACTIVE)
+  dateCreation DateTime         @default(now())
+
+  departements Departement[]
+  utilisateurs Utilisateur[]
+  campagnes    Campagne[]
+
+  @@map("entreprises")
+}
+
+model Departement {
+  id           Int    @id @default(autoincrement())
+  entrepriseId Int
+  nom          String
+
+  entreprise   Entreprise    @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
+  utilisateurs Utilisateur[]
+
+  @@unique([entrepriseId, nom])
+  @@map("departements")
+}
+
+model Utilisateur {
+  id                  Int      @id @default(autoincrement())
+  nom                 String
+  prenom              String
+  email               String   @unique
+  motDePasse          String   // hash bcrypt, jamais en clair
+  role                Role
+  mdpTemporaire       Boolean  @default(true) // force le changement (US02)
+  actif               Boolean  @default(true) // suppression logique (US18)
+  entrepriseId        Int?     // null pour l'admin plateforme
+  departementId       Int?
+
+  entreprise   Entreprise?     @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
+  departement  Departement?    @relation(fields: [departementId], references: [id], onDelete: SetNull)
+  envois       Envoi[]
+  logs         Log[]
+  tentatives   TentativeQuiz[]
+
+  @@map("utilisateurs")
+}
+
+// ───────────── Campagnes ─────────────
+
+model ModeleEmail {
+  id          Int    @id @default(autoincrement())
+  nom         String
+  objet       String
+  expediteur  String
+  corps       String // contient {prenom} et {lien}
+
+  campagnes Campagne[]
+
+  @@map("modeles_email")
+}
+
+model Campagne {
+  id                 Int            @id @default(autoincrement())
+  entrepriseId       Int
+  modeleEmailId      Int
+  nom                String
+  statut             StatutCampagne @default(BROUILLON)
+  dateLancement      DateTime?      // date d'envoi réelle ou programmée
+
+  entreprise  Entreprise  @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
+  modeleEmail ModeleEmail @relation(fields: [modeleEmailId], references: [id])
+  envois      Envoi[]
+
+  @@map("campagnes")
+}
+
+// Un Envoi = un email pour un employé. Créé à la création de la campagne
+// (une ligne par cible), dateEnvoi reste null jusqu'au lancement.
+model Envoi {
+  id            Int       @id @default(autoincrement())
+  campagneId    Int
+  utilisateurId Int
+  lienUnique    String    @unique // jeton aléatoire (crypto.randomBytes)
+  dateEnvoi     DateTime?
+  erreurEnvoi   String?   // échec SMTP visible (US24)
+  ouvert        Boolean   @default(false)
+  clique        Boolean   @default(false)
+  dateClic      DateTime?
+
+  campagne    Campagne    @relation(fields: [campagneId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+
+  @@unique([campagneId, utilisateurId])
+  @@map("envois")
+}
+
+// ───────────── Formation ─────────────
+
+model Cours {
+  id          Int    @id @default(autoincrement())
+  titre       String
+  duree       Int    // minutes
+  description String
+
+  sections Section[]
+  quiz     Quiz?
+
+  @@map("cours")
+}
+
+model Section {
+  id      Int    @id @default(autoincrement())
+  coursId Int
+  titre   String
+  contenu String
+  ordre   Int
+
+  cours Cours @relation(fields: [coursId], references: [id], onDelete: Cascade)
+
+  @@unique([coursId, ordre])
+  @@map("sections")
+}
+
+model Quiz {
+  id      Int    @id @default(autoincrement())
+  coursId Int    @unique // 1 cours = 1 quiz
+  titre   String
+
+  cours      Cours           @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  questions  Question[]      // 5 à 10, contrôlé côté service
+  tentatives TentativeQuiz[]
+
+  @@map("quiz")
+}
+
+model Question {
+  id            Int      @id @default(autoincrement())
+  quizId        Int
+  enonce        String
+  options       String[] // liste des choix
+  bonneReponse  Int      // index dans options
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("questions")
+}
+
+model TentativeQuiz {
+  id            Int      @id @default(autoincrement())
+  utilisateurId Int
+  quizId        Int
+  score         Int      // nombre de bonnes réponses
+  date          DateTime @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  quiz        Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("tentatives_quiz")
+}
+
+// ───────────── Audit ─────────────
+
+model Log {
+  id            Int      @id @default(autoincrement())
+  utilisateurId Int?     // null si connexion échouée (email inconnu)
+  date          DateTime @default(now())
+  action        String
+
+  utilisateur Utilisateur? @relation(fields: [utilisateurId], references: [id], onDelete: SetNull)
+
+  @@index([date])
+  @@map("logs")
+}

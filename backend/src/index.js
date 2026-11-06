@@ -1,10 +1,8 @@
-const express = require('express');
-const cors = require('cors');
+const app = require('./app');
 
-const app = express();
-app.use(cors({ origin: 'http://localhost:4200' }));
-app.use(express.json());
-
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET manquant: ajoutez-le dans le fichier .env (voir .env.example)');
+  process.exit(1);
+}
 
 app.listen(3000, () => console.log('Backend running on port 3000'));
