@@ -3,6 +3,7 @@ import { Component,inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/services/auth';
 import { ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -16,7 +17,7 @@ export class Login {
   invalide = false
   constructor(private authService : AuthService,private cdr : ChangeDetectorRef){}
   private fb = inject(FormBuilder);
-
+  private router = inject(Router);
   loginForm = this.fb.group({
     email:['',[Validators.required,Validators.pattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)]],
     password:['',[Validators.required]]
@@ -31,7 +32,7 @@ export class Login {
           this.invalide = false;
           this.cdr.detectChanges();// Force Angular UI refresh after HTTP error
           this.authService.saveToken(res.token);
-          console.log(res);
+          this.router.navigate([this.authService.homeFor(res.role)]);
         },
         error:(err) => {
           this.invalide = true ;

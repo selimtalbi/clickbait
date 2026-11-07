@@ -1,28 +1,55 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
+interface TokenPayload {
+  id: number;
+  role: string;
+  entrepriseId: number | null;
+  exp: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-    url = 'http://localhost:3000/api/auth/login'
+    url = 'http://localhost:3000/api/auth'
     constructor(private http : HttpClient){}
-    login(email : string,password : string){
-        return this.http.post<{token: string, role: string}>(this.url,{email,password});
+    login(email : string , password : string){
+        return this.http.post<{token: string, role: string}>(this.url + '/login',{email,password});
     }
-    logout(){}
+    logout(){
+        localStorage.removeItem('token');
+    }
     saveToken(token : string){
         localStorage.setItem('token',token)
     }
     getToken(){
         return localStorage.getItem('token')
     }
-    removeToken(){
-        localStorage.removeItem('token')
+    getCurrentUser(){
+        const t = this.getToken();
+        if (!t) return null;
+        try {
+        const base64 = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload : TokenPayload  = JSON.parse(atob(base64));
+        return payload.exp * 1000 > Date.now() ? payload : null;
+        } catch {
+        return null;
+        }
     }
-    saveRole(){}
-    getRole(){}
-    isAuthenticated(){}
-    hasRole(){}
-    getCurrentUser(){}
+
+    getRole() {
+        return this.getCurrentUser()?.role ?? null;
+    }
+
+    isAuthenticated() {
+        return this.getCurrentUser() !== null;
+    }
+    hasRole(...roles: string[]) {
+        const role = this.getRole();
+        return role !== null && roles.includes(role);
+    }
+    homeFor(role: string): string {
+        return ({ ADMIN: '/admin', MANAGER: '/manager', EMPLOYE: '/employe' } as Record<string, string>)[role] ?? '/login';
+    }
 }
