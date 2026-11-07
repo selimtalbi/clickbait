@@ -9,6 +9,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
 
   mailpit:
     image: axllent/mailpit
@@ -25,12 +30,17 @@ services:
       SMTP_HOST: mailpit
       JWT_SECRET: ${JWT_SECRET}
       SMTP_PORT: 1025
+      JWT_SECRET: ${JWT_SECRET}
+    # Applies every pending migration (yours and your teammates') at startup
+    command: sh -c "npx prisma generate && npx prisma migrate deploy && npm run dev"
     volumes:
       - ./backend:/app
       - /app/node_modules
     depends_on:
-      - db
-      - mailpit
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
 
   frontend:
     build: ./frontend
