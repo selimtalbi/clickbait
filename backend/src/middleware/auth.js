@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 
-// Checks the "Authorization: Bearer <token>" header and sets req.user = { id, role, entrepriseId }
 module.exports = function auth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;

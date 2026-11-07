@@ -1,0 +1,8 @@
+const router = require('express').Router();
+const auth = require('../middleware/auth');
+const requireRole = require('../middleware/role');
+
+router.get('/health', (req, res) => res.json({ status: 'ok' }));
+router.use('/auth', require('./auth'));
+
+module.exports = router;
