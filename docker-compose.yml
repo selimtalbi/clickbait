@@ -7,9 +7,14 @@ services:
       POSTGRES_DB: ${DB_NAME}
     ports:
       - "5432:5432"
+    
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
 
   mailpit:
     image: axllent/mailpit
@@ -25,12 +30,15 @@ services:
       DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+    command: sh -c "npx prisma generate && npx prisma migrate deploy && npm run dev"
     volumes:
       - ./backend:/app
       - /app/node_modules
     depends_on:
-      - db
-      - mailpit
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
 
   frontend:
     build: ./frontend
