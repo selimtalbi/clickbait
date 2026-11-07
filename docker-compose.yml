@@ -7,6 +7,7 @@ services:
       POSTGRES_DB: ${DB_NAME}
     ports:
       - "5432:5432"
+    
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -30,8 +31,6 @@ services:
       SMTP_HOST: mailpit
       JWT_SECRET: ${JWT_SECRET}
       SMTP_PORT: 1025
-      JWT_SECRET: ${JWT_SECRET}
-    # Applies every pending migration (yours and your teammates') at startup
     command: sh -c "npx prisma generate && npx prisma migrate deploy && npm run dev"
     volumes:
       - ./backend:/app
