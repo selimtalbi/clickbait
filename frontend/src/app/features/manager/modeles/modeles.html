@@ -1,0 +1,71 @@
+<header class="hero">
+  <div class="badge">
+    <span class="dot"></span>
+    <span>Simulations bienveillantes</span>
+  </div>
+  <h1>Modèles de sensibilisation</h1>
+  <p class="lead">
+    Bibliothèque de simulations bienveillantes pour entraîner vos équipes sans stress, avec
+    empathie et sans culpabilisation.
+  </p>
+</header>
+
+@if (selection(); as choisi) {
+  <div class="selection" role="status">
+    <span class="selection-dot"></span>
+    <span>Modèle sélectionné : <strong>{{ choisi.nom }}</strong></span>
+  </div>
+}
+
+@if (chargement()) {
+  <p class="state">Chargement des modèles…</p>
+} @else if (erreur()) {
+  <p class="state state-error" role="alert">{{ erreur() }}</p>
+} @else if (modeles().length === 0) {
+  <p class="state">Aucun modèle disponible pour le moment.</p>
+} @else {
+  <div class="grid">
+    @for (m of modeles(); track m.id) {
+      <article class="card" [class.selected]="selection()?.id === m.id">
+        <div>
+          <div class="mail" [class.collapsed]="ouvert() !== m.id">
+            <div class="mail-head">
+              <span class="mail-avatar">{{ initiales(m) }}</span>
+              <div class="mail-from">
+                <span class="mail-name">{{ nomExpediteur(m) }}</span>
+                <span class="mail-address">{{ adresseExpediteur(m) }}</span>
+              </div>
+            </div>
+            <div class="mail-body">
+              <div class="mail-subject">{{ m.objet }}</div>
+              <p class="mail-text">{{ texteApercu(m) }}</p>
+            </div>
+          </div>
+
+          <h2>{{ m.nom }}</h2>
+        </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-soft"
+            [attr.aria-expanded]="ouvert() === m.id"
+            (click)="apercu(m)"
+          >
+            <span class="material-symbols-outlined">{{ ouvert() === m.id ? 'visibility_off' : 'visibility' }}</span>
+            <span>{{ ouvert() === m.id ? 'Réduire' : 'Aperçu' }}</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-main"
+            [attr.aria-pressed]="selection()?.id === m.id"
+            (click)="utiliser(m)"
+          >
+            <span class="material-symbols-outlined">{{ selection()?.id === m.id ? 'check_circle' : 'send' }}</span>
+            <span>{{ selection()?.id === m.id ? 'Sélectionné' : 'Utiliser' }}</span>
+          </button>
+        </div>
+      </article>
+    }
+  </div>
+}

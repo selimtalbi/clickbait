@@ -1,0 +1,257 @@
+:host {
+  display: block;
+  position: relative;
+  min-height: 100vh;
+  background: var(--cb-surface);
+  color: var(--cb-text);
+  font-family: var(--cb-font-body);
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Taches de couleur du fond (maquette) ---------- */
+.blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+}
+.blob-1 { top: -8rem; left: 10rem; width: 24rem; height: 24rem; background: var(--cb-mint); opacity: 0.25; }
+.blob-2 { top: 33%; right: 2.5rem; width: 30rem; height: 30rem; background: var(--cb-yellow); opacity: 0.2; }
+.blob-3 { bottom: -6rem; left: 33%; width: 26rem; height: 26rem; background: var(--cb-coral-soft); opacity: 0.3; }
+
+/* ---------- Barre latérale : collée à gauche, pleine hauteur ---------- */
+.rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 72px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 0;
+  overflow: hidden;
+  user-select: none;
+  background: var(--cb-rail);
+  border-right: 1px solid var(--cb-rail-border);
+  transition: width 0.3s ease-out, box-shadow 0.3s ease-out;
+}
+/* Ouverte au survol (ou au clavier) : elle recouvre la page, le contenu ne bouge pas */
+.rail:hover,
+.rail:focus-within {
+  width: 260px;
+  box-shadow: 12px 0 32px rgba(15, 76, 92, 0.08);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 52, 65, 0.35);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.rail:hover ~ .scrim,
+.rail:focus-within ~ .scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Logo ---------- */
+.brand {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.brand-name {
+  font-family: var(--cb-font-title);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--cb-primary);
+}
+.brand-sub {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--cb-text-soft);
+}
+
+/* ---------- Items de navigation ---------- */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 0 10px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: var(--cb-text-soft);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.item:hover:not(.disabled):not(.profile) {
+  background: var(--cb-surface-high);
+  color: var(--cb-text);
+}
+.item:focus-visible {
+  outline: 2px solid var(--cb-primary-container);
+  outline-offset: -2px;
+}
+.item.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.item.profile {
+  cursor: default;
+}
+
+.icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 9999px;
+  transition: background 0.2s, color 0.2s;
+}
+.icon-wrap .material-symbols-outlined {
+  font-size: 22px;
+}
+
+/* Page active : pastille corail (maquette) */
+.item.active {
+  color: var(--cb-text);
+  font-weight: 700;
+}
+.item.active .icon-wrap {
+  background: var(--cb-coral);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.label {
+  margin-left: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.rail:hover :is(.label, .brand-text, .profile-text),
+.rail:focus-within :is(.label, .brand-text, .profile-text) {
+  opacity: 1;
+}
+
+/* ---------- Bas de la barre : compte ---------- */
+.rail-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 10px 0;
+}
+.rail-bottom .item {
+  height: 44px;
+}
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 9999px;
+  background: var(--cb-primary);
+  color: var(--cb-on-primary);
+}
+.avatar .material-symbols-outlined {
+  font-size: 18px;
+}
+.profile-text {
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.profile-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cb-text);
+}
+.profile-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cb-text-soft);
+}
+
+/* ---------- Contenu : décalé de 72px, ne bouge jamais ---------- */
+.content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-left: 72px;
+}
+main {
+  flex: 1;
+  width: 100%;
+  padding: 2.5rem;
+}
+@media (min-width: 1024px) {
+  main {
+    padding: 3rem;
+  }
+}
