@@ -19,7 +19,8 @@ h1,h2{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;margin:
 
 .panel{padding:2.5rem 3rem;display:flex;flex-direction:column;gap:1.5rem}
 .brand{display:flex;align-items:center;gap:.75rem}
-.logo{width:48px;height:48px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px rgba(252,105,85,.3)}
+.logo{width:48px;height:48px;border-radius:50%;overflow:hidden;box-shadow:0 6px 14px rgba(252,105,85,.3)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
 .brand-name{font:800 1.35rem/1 'Bricolage Grotesque',sans-serif;color:var(--primary);display:flex;flex-direction:column;gap:.3rem}
 .brand-name small{font:700 .65rem 'Plus Jakarta Sans';color:#70787c;letter-spacing:.04em}
 .content{display:flex;flex-direction:column;gap:1.1rem;margin:auto 0;width:100%;max-width:30rem}
