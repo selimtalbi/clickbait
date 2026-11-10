@@ -10,3 +10,33 @@ app-root {
   display: block;
   min-height: 100vh;
 }
+
+/* ===== Thème ClickBait (espace Manager) =====
+   Couleurs et polices de la maquette. Toute nouvelle page Manager doit les
+   utiliser (var(--cb-...)) pour rester cohérente avec les autres pages. */
+:root {
+  --cb-surface: #fff8f1;
+  --cb-surface-low: #f9f3eb;
+  --cb-surface-container: #f4ede5;
+  --cb-surface-high: #eee7df;
+  --cb-white: #ffffff;
+
+  --cb-primary: #003441;
+  --cb-primary-container: #0f4c5c;
+  --cb-on-primary: #ffffff;
+
+  --cb-text: #1e1b17;
+  --cb-text-soft: #40484b;
+
+  --cb-coral: #ff6b57;
+  --cb-coral-strong: #ae3123;
+  --cb-coral-soft: #ffdad4;
+  --cb-mint: #bdebd3;
+  --cb-yellow: #ffc93c;
+
+  --cb-rail: #f6ebdd;
+  --cb-rail-border: #e7d7c3;
+
+  --cb-font-title: 'Bricolage Grotesque', sans-serif;
+  --cb-font-body: 'Plus Jakarta Sans', sans-serif;
+}

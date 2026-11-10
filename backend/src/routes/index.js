@@ -5,4 +5,6 @@ const requireRole = require('../middleware/role');
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
 router.use('/auth', require('./auth')); 
 router.use('/entreprises', require('./entreprise'));
+router.use('/modeles', auth, requireRole('MANAGER'), require('./modeles'));
+
 module.exports = router;
