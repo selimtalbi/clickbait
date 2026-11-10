@@ -6,11 +6,11 @@ import { guestGuard } from './core/guards/guest-guard-guard';
 
 export const routes: Routes = [
   { path: 'login',   component: Login , canActivate: [guestGuard] },
-    // TEMPORARY: Home is a placeholder landing page per role.
-    // Replace `component: Home` with your real page when you build the first page of a space.
-  { path: 'admin',   component: Home, canActivate: [roleGuard('ADMIN')],   data: { title: 'ADMIN SPACE' } },
+  { path: 'admin', component: Home, canActivate: [roleGuard('ADMIN')], data: { title: 'ADMIN SPACE' } },
+  { path: 'admin/entreprises/nouvelle', loadComponent: () => import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm), canActivate: [roleGuard('ADMIN')],},
   { path: 'manager', component: Home, canActivate: [roleGuard('MANAGER')], data: { title: 'MANAGER SPACE' } },
   { path: 'employe', component: Home, canActivate: [roleGuard('EMPLOYE')], data: { title: 'EMPLOYEE SPACE' } },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
+  
 ];

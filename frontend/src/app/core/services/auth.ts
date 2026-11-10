@@ -50,6 +50,10 @@ export class AuthService {
         return role !== null && roles.includes(role);
     }
     homeFor(role: string): string {
-        return ({ ADMIN: '/admin', MANAGER: '/manager', EMPLOYE: '/employe' } as Record<string, string>)[role] ?? '/login';
-    }
+    return ({ 
+      ADMIN: '/admin/entreprises/nouvelle', 
+      MANAGER: '/manager', 
+      EMPLOYE: '/employe' 
+    } as Record<string, string>)[role] ?? '/login';
+}
 }
