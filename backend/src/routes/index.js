@@ -6,5 +6,6 @@ router.get('/health', (req, res) => res.json({ status: 'ok' }));
 router.use('/auth', require('./auth')); 
 router.use('/entreprises', require('./entreprise'));
 router.use('/modeles', auth, requireRole('MANAGER'), require('./modeles'));
+router.use('/departements', auth, requireRole('MANAGER'), require('./departements'));
 
 module.exports = router;
