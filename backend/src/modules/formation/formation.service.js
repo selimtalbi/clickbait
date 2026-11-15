@@ -137,5 +137,37 @@ function construireResultat(tentative, coursId, questions) {
     ratees,
   };
 }
+// Pour la page « Mes résultats »
+const mesTentatives = (userId) =>
+  prisma.tentativeQuiz.findMany({
+    where: { utilisateurId: userId },
+    orderBy: { date: 'desc' },
+    include: { quiz: { select: { titre: true, coursId: true } } },
+  });
 
-module.exports = { listerCours, obtenirCours, obtenirQuiz, soumettreQuiz, obtenirTentative, construireResultat };
+module.exports = { listerCours, obtenirCours, obtenirQuiz, soumettreQuiz, obtenirTentative, construireResultat, mesTentatives };
+
+
+async function resultatTentative(userId, id) {
+  const t = await prisma.tentativeQuiz.findFirst({
+    where: { id, utilisateurId: userId }, // un employé ne voit que ses résultats
+    include: { quiz: { include: { questions: { orderBy: { id: 'asc' } } } } },
+  });
+  if (!t) return null;
+  return {
+    id: t.id,
+    date: t.date,
+    coursId: t.quiz.coursId,
+    score: t.score,
+    total: t.total,
+    pourcentage: t.total ? Math.round((t.score / t.total) * 100) : 0,
+    questions: t.quiz.questions.map((q, i) => ({
+      enonce: q.enonce,
+      options: q.options,
+      choisie: t.reponses[i],
+      bonneReponse: q.bonneReponse,
+      juste: t.reponses[i] === q.bonneReponse,
+    })),
+  };
+}
+

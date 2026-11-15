@@ -1,21 +1,21 @@
-<a class="retour" routerLink="/employe">← Mon espace</a>
+<a class="retour" routerLink="/employe"><span class="fleche">←</span> Mon espace</a>
 <h1>Formations</h1>
 <p class="lead">Apprenez à reconnaître les attaques de phishing, puis validez vos connaissances avec un quiz.</p>
 
 @if (chargement()) {
-  <p class="state">Chargement des cours…</p>
+<p class="state">Chargement des cours…</p>
 } @else if (erreur()) {
-  <p class="state state-error" role="alert">{{ erreur() }}</p>
+<p class="state state-error" role="alert">{{ erreur() }}</p>
 } @else if (cours().length === 0) {
-  <p class="state">Aucun cours disponible pour le moment.</p>
+<p class="state">Aucun cours disponible pour le moment.</p>
 } @else {
-  <div class="grid">
-    @for (c of cours(); track c.id) {
-      <a class="card" [routerLink]="['/employe/formations', c.id]">
-        <span class="meta">{{ c.duree }} min</span>
-        <h2>{{ c.titre }}</h2>
-        <p>{{ c.description }}</p>
-      </a>
-    }
-  </div>
+<div class="grid">
+  @for (c of cours(); track c.id; let i = $index) {
+  <a class="card" [routerLink]="['/employe/formations', c.id]">
+    <span class="meta">Cours n°{{ i + 1 }} · {{ c.duree }} min</span>
+    <h2>{{ c.titre }}</h2>
+    <p>{{ c.description }}</p>
+  </a>
+  }
+</div>
 }

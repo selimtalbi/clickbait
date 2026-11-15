@@ -13,5 +13,6 @@ router.post('/cours/:id/quiz/tentatives', ctrl.soumettreQuiz);
 
 // US38
 router.get('/tentatives/:id', ctrl.obtenirTentative);
+router.get('/tentatives', ctrl.mesTentatives);
 
 module.exports = router;

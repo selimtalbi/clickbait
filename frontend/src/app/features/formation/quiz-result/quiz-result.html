@@ -1,35 +1,36 @@
 @if (chargement()) {
-  <p class="state">Chargement du résultat…</p>
+<p class="state">Chargement du résultat…</p>
 } @else if (erreur()) {
-  <a class="retour" routerLink="/employe/formations">← Formations</a>
-  <p class="state state-error" role="alert">{{ erreur() }}</p>
+<a class="retour" routerLink="/employe/formations">← Formations</a>
+<p class="state state-error" role="alert">{{ erreur() }}</p>
 } @else if (resultat(); as r) {
-  <a class="retour" [routerLink]="['/employe/formations', r.coursId]">← Retour au cours</a>
+<a class="retour" [routerLink]="['/employe/formations', r.coursId]">← Retour au cours</a>
 
-  <section class="card score">
-    <span class="meta">Votre résultat</span>
-    <div class="score-valeur">{{ r.score }} / {{ r.total }}</div>
-    <p>{{ r.pourcentage }} % de bonnes réponses</p>
-  </section>
+<section class="card score">
+  <span class="meta">Votre résultat</span>
+  <div class="score-valeur">{{ r.score }} / {{ r.total }}</div>
+  <p>{{ r.pourcentage }} % de bonnes réponses</p>
+  <p class="date">Tentative du {{ r.date | date: 'dd/MM/yyyy à HH:mm' }}</p>
+</section>
 
-  @if (r.ratees.length === 0) {
-    <p class="lead" style="margin-top: 1.5rem">Bravo, aucune erreur !</p>
-  } @else {
-    <h2 style="margin-top: 2rem">Questions à revoir</h2>
-    <div class="grid">
-      @for (q of r.ratees; track q.questionId) {
-        <article class="card">
-          <h2>{{ q.enonce }}</h2>
-          @if (q.choix !== null) {
-            <p class="faux">Votre réponse : {{ q.options[q.choix] }}</p>
-          }
-          <p class="juste">Bonne réponse : {{ q.options[q.bonneReponse] }}</p>
-        </article>
-      }
-    </div>
+@if (r.ratees.length === 0) {
+<p class="lead" style="margin-top: 1.5rem">Bravo, aucune erreur !</p>
+} @else {
+<h2 style="margin-top: 2rem">Questions à revoir</h2>
+<div class="grid">
+  @for (q of r.ratees; track q.questionId) {
+  <article class="card">
+    <h2>{{ q.enonce }}</h2>
+    @if (q.choix !== null) {
+    <p class="faux">Votre réponse : {{ q.options[q.choix] }}</p>
+    }
+    <p class="juste">Bonne réponse : {{ q.options[q.bonneReponse] }}</p>
+  </article>
   }
+</div>
+}
 
-  <div class="actions">
-    <a class="btn btn-main" routerLink="/employe/formations">Retour aux formations</a>
-  </div>
+<div class="actions">
+  <a class="btn btn-main" routerLink="/employe/formations">Retour aux formations</a>
+</div>
 }

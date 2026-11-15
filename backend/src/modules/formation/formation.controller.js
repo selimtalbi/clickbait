@@ -29,3 +29,7 @@ exports.soumettreQuiz = async (req, res) => {
 exports.obtenirTentative = async (req, res) => {
   res.json(await service.obtenirTentative(idParam(req.params.id), req.user.id));
 };
+
+exports.mesTentatives = async (req, res) => {
+  res.json(await service.mesTentatives(req.user.id));
+};

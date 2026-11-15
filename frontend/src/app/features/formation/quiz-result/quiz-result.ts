@@ -1,10 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormationService, ResultatQuiz } from '../formation.service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-quiz-result',
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './quiz-result.html',
   styleUrl: '../formation.css',
 })

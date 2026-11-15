@@ -50,6 +50,13 @@ export interface ResultatQuiz {
   date: string;
   ratees: QuestionRatee[];
 }
+export interface TentativeResume {
+  id: number;
+  score: number;
+  total: number;
+  date: string;
+  quiz: { titre: string; coursId: number };
+}
 
 @Injectable({ providedIn: 'root' })
 export class FormationService {
@@ -75,5 +82,9 @@ export class FormationService {
   // US38
   obtenirResultat(tentativeId: number) {
     return this.http.get<ResultatQuiz>(`${this.api}/tentatives/${tentativeId}`);
+  }
+  // US38 : liste de mes tentatives
+  mesTentatives() {
+    return this.http.get<TentativeResume[]>(`${this.api}/tentatives`);
   }
 }
