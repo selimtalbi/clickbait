@@ -7,9 +7,22 @@ import { ManagerLayout } from './shared/layout/manager-layout/manager-layout';
 import { Modeles } from './features/manager/modeles/modeles';
 
 export const routes: Routes = [
-  { path: 'login',   component: Login , canActivate: [guestGuard] },
-  { path: 'admin', component: Home, canActivate: [roleGuard('ADMIN')], data: { title: 'ADMIN SPACE' } },
-  { path: 'admin/entreprises/nouvelle', loadComponent: () => import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm), canActivate: [roleGuard('ADMIN')],},
+  { path: 'login', component: Login, canActivate: [guestGuard] },
+
+  // Admin : /admin redirige vers la liste des entreprises (US05)
+  { path: 'admin', pathMatch: 'full', redirectTo: 'admin/entreprises' },
+  {
+    path: 'admin/entreprises',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/entreprises/entreprise-list').then(m => m.EntrepriseList),
+  },
+  {
+    path: 'admin/entreprises/nouvelle',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm),
+  },
 
   {
     path: 'manager',
@@ -21,7 +34,7 @@ export const routes: Routes = [
     ],
   },
   { path: 'employe', component: Home, canActivate: [roleGuard('EMPLOYE')], data: { title: 'EMPLOYEE SPACE' } },
+
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
-  
 ];

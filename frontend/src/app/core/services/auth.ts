@@ -51,7 +51,7 @@ export class AuthService {
     }
     homeFor(role: string): string {
     return ({ 
-      ADMIN: '/admin/entreprises/nouvelle', 
+      ADMIN: '/admin/entreprises', 
       MANAGER: '/manager', 
       EMPLOYE: '/employe' 
     } as Record<string, string>)[role] ?? '/login';
