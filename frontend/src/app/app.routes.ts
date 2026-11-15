@@ -7,10 +7,13 @@ import { ManagerLayout } from './shared/layout/manager-layout/manager-layout';
 import { Modeles } from './features/manager/modeles/modeles';
 
 export const routes: Routes = [
-  { path: 'login',   component: Login , canActivate: [guestGuard] },
+  { path: 'login', component: Login, canActivate: [guestGuard] },
   { path: 'admin', component: Home, canActivate: [roleGuard('ADMIN')], data: { title: 'ADMIN SPACE' } },
-  { path: 'admin/entreprises/nouvelle', loadComponent: () => import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm), canActivate: [roleGuard('ADMIN')],},
-
+  { path: 'admin/entreprises/nouvelle', loadComponent: () => import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm), canActivate: [roleGuard('ADMIN')], },
+  { path: 'employe/formations', loadComponent: () => import('./features/formation/courses/courses').then(m => m.Courses), canActivate: [roleGuard('EMPLOYE')] },
+  { path: 'employe/formations/:id', loadComponent: () => import('./features/formation/course-detail/course-detail').then(m => m.CourseDetail), canActivate: [roleGuard('EMPLOYE')] },
+  { path: 'employe/formations/:id/quiz', loadComponent: () => import('./features/formation/quiz/quiz').then(m => m.Quiz), canActivate: [roleGuard('EMPLOYE')] },
+  { path: 'employe/resultats/:id', loadComponent: () => import('./features/formation/quiz-result/quiz-result').then(m => m.QuizResult), canActivate: [roleGuard('EMPLOYE')] },
   {
     path: 'manager',
     component: ManagerLayout,
@@ -23,5 +26,5 @@ export const routes: Routes = [
   { path: 'employe', component: Home, canActivate: [roleGuard('EMPLOYE')], data: { title: 'EMPLOYEE SPACE' } },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
-  
+
 ];
