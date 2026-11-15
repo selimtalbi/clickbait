@@ -24,6 +24,7 @@ export class ManagerLayout {
     { label: 'Tableau de bord', icon: 'home', route: '/manager' },
     { label: 'Campagnes', icon: 'send' },
     { label: 'Modèles', icon: 'mail', route: '/manager/modeles' },
+    { label: 'Départements', icon: 'apartment', route: '/manager/departements' },
     { label: 'Employés', icon: 'group' },
     { label: 'Formations', icon: 'school' },
     { label: 'Activité', icon: 'pulse_alert' },

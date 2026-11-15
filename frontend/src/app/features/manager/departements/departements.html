@@ -1,0 +1,45 @@
+<header class="hero">
+  <div class="badge"><span class="dot"></span><span>Organisation</span></div>
+  <h1>Départements</h1>
+  <p class="lead">Organisez vos équipes en départements pour cibler vos campagnes avec bienveillance.</p>
+</header>
+
+<section class="panel">
+  <h2>Nouveau département</h2>
+  <form class="form" (submit)="$event.preventDefault(); creer()" novalidate>
+    <div class="field">
+      <label for="nom">Nom du département *</label>
+      <input id="nom" type="text" [formControl]="nom" placeholder="Ex. Finance" autocomplete="off"
+             [class.bad]="nom.invalid && nom.touched" />
+      @if (nom.invalid && nom.touched) { <small class="err">Le nom du département est obligatoire.</small> }
+    </div>
+    <button type="submit" class="btn btn-main" [disabled]="envoi()">
+      <span class="material-symbols-outlined">add</span>
+      <span>{{ envoi() ? 'Création…' : 'Créer' }}</span>
+    </button>
+  </form>
+
+  @if (erreurForm()) { <p class="note note-error" role="alert">{{ erreurForm() }}</p> }
+  @if (cree(); as d) {
+    <p class="note note-ok" role="status">Département « {{ d.nom }} » créé : {{ d.nombreEmployes }} employé.</p>
+  }
+</section>
+
+@if (chargement()) {
+  <p class="state">Chargement des départements…</p>
+} @else if (erreur()) {
+  <p class="state state-error" role="alert">{{ erreur() }}
+    <button type="button" class="btn btn-soft" (click)="charger()">Réessayer</button></p>
+} @else if (departements().length === 0) {
+  <p class="state">Aucun département pour le moment. Créez le premier ci-dessus.</p>
+} @else {
+  <ul class="list">
+    @for (d of departements(); track d.id) {
+      <li class="card" [class.new]="d.id === cree()?.id">
+        <span class="avatar">{{ initiales(d.nom) }}</span>
+        <strong class="name">{{ d.nom }}</strong>
+        <span class="count">{{ d.nombreEmployes }} {{ d.nombreEmployes > 1 ? 'employés' : 'employé' }}</span>
+      </li>
+    }
+  </ul>
+}

@@ -10,8 +10,22 @@ import { Modeles } from './features/manager/modeles/modeles';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
-  { path: 'admin', component: Home, canActivate: [roleGuard('ADMIN')], data: { title: 'ADMIN SPACE' } },
-  { path: 'admin/entreprises/nouvelle', loadComponent: () => import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm), canActivate: [roleGuard('ADMIN')], },
+
+  // Admin : /admin redirige vers la liste des entreprises (US05)
+  { path: 'admin', pathMatch: 'full', redirectTo: 'admin/entreprises' },
+  {
+    path: 'admin/entreprises',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/entreprises/entreprise-list').then(m => m.EntrepriseList),
+  },
+  {
+    path: 'admin/entreprises/nouvelle',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm),
+  },
+
   {
     path: 'manager',
     component: ManagerLayout,
@@ -19,6 +33,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
+      { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
     ],
   },
   {
@@ -29,8 +44,6 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: EmployeeDashboard },
       { path: 'formations', loadComponent: () => import('./features/formation/courses/courses').then(m => m.Courses) },
       { path: 'formations/:id', loadComponent: () => import('./features/formation/course-detail/course-detail').then(m => m.CourseDetail) },
-      { path: 'formations/:id/quiz', loadComponent: () => import('./features/formation/quiz/quiz').then(m => m.Quiz) },
-      { path: 'resultats/:id', loadComponent: () => import('./features/formation/quiz-result/quiz-result').then(m => m.QuizResult) },
       { path: 'formations/:id/quiz', loadComponent: () => import('./features/formation/quiz/quiz').then(m => m.Quiz) },
       { path: 'resultats', loadComponent: () => import('./features/formation/mes-resultats/mes-resultats').then(m => m.MesResultats) },
       { path: 'resultats/:id', loadComponent: () => import('./features/formation/quiz-result/quiz-result').then(m => m.QuizResult) },
