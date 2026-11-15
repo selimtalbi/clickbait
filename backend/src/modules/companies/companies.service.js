@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 // Fonctionne que lib/prisma.js exporte `module.exports = prisma` ou `{ prisma }`
 const prismaModule = require('../../lib/prisma');
 const prisma = prismaModule.prisma || prismaModule;
+const PAGE_SIZE = 10;
 
 class ValidationError extends Error {
   constructor(status, message) {
@@ -71,4 +72,37 @@ async function createCompany({ nom, secteur, emailManager, prenomManager, nomMan
   }
 }
 
-module.exports = { createCompany, ValidationError };
+async function listCompanies({ page }) {
+  const skip = (page - 1) * PAGE_SIZE;
+
+  const [total, companies] = await prisma.$transaction([
+    prisma.entreprise.count(),
+    prisma.entreprise.findMany({
+      orderBy: [{ dateCreation: 'desc' }, { id: 'desc' }],
+      skip,
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        nom: true,
+        secteur: true,
+        statut: true,
+        dateCreation: true,
+        _count: {
+          select: { utilisateurs: { where: { role: 'EMPLOYE', actif: true } } },
+        },
+      },
+    }),
+  ]);
+
+  return {
+    data: companies.map(({ _count, ...company }) => ({
+      ...company,
+      nombreEmployes: _count.utilisateurs,
+    })),
+    page,
+    totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+    total,
+  };
+}
+
+module.exports = { createCompany, listCompanies, ValidationError };
