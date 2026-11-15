@@ -4,6 +4,8 @@ import { Home } from './features/home/home/home';
 import { roleGuard } from './core/guards/role-guard';
 import { guestGuard } from './core/guards/guest-guard-guard';
 import { ManagerLayout } from './shared/layout/manager-layout/manager-layout';
+import { EmployeeLayout } from './shared/layout/employee-layout/employee-layout';
+import { EmployeeDashboard } from './features/employee/employee-dashboard';
 import { Modeles } from './features/manager/modeles/modeles';
 
 export const routes: Routes = [
@@ -34,8 +36,19 @@ export const routes: Routes = [
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
     ],
   },
-  { path: 'employe', component: Home, canActivate: [roleGuard('EMPLOYE')], data: { title: 'EMPLOYEE SPACE' } },
-
+  {
+    path: 'employe',
+    component: EmployeeLayout,
+    canActivate: [roleGuard('EMPLOYE')],
+    children: [
+      { path: '', pathMatch: 'full', component: EmployeeDashboard },
+      { path: 'formations', loadComponent: () => import('./features/formation/courses/courses').then(m => m.Courses) },
+      { path: 'formations/:id', loadComponent: () => import('./features/formation/course-detail/course-detail').then(m => m.CourseDetail) },
+      { path: 'formations/:id/quiz', loadComponent: () => import('./features/formation/quiz/quiz').then(m => m.Quiz) },
+      { path: 'resultats', loadComponent: () => import('./features/formation/mes-resultats/mes-resultats').then(m => m.MesResultats) },
+      { path: 'resultats/:id', loadComponent: () => import('./features/formation/quiz-result/quiz-result').then(m => m.QuizResult) },
+    ],
+  },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
 ];

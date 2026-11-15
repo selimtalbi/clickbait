@@ -3,9 +3,10 @@ const auth = require('../middleware/auth');
 const requireRole = require('../middleware/role');
 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
-router.use('/auth', require('./auth')); 
+router.use('/auth', require('./auth'));
 router.use('/entreprises', require('./entreprise'));
 router.use('/modeles', auth, requireRole('MANAGER'), require('./modeles'));
+router.use('/formation', auth, requireRole('EMPLOYE'), require('./formation'));
 router.use('/departements', auth, requireRole('MANAGER'), require('./departements'));
 
 module.exports = router;

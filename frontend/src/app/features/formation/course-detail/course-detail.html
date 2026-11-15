@@ -1,0 +1,33 @@
+<a class="retour" routerLink="/employe/formations">← Tous les cours</a>
+
+@if (chargement()) {
+  <p class="state">Chargement du cours…</p>
+} @else if (erreur()) {
+  <p class="state state-error" role="alert">{{ erreur() }}</p>
+} @else if (cours(); as c) {
+  <h1>{{ c.titre }}</h1>
+  <p class="lead">{{ c.duree }} min · {{ c.description }}</p>
+
+  @if (section(); as s) {
+    <div class="progress" aria-hidden="true"><span [style.width.%]="pourcentage()"></span></div>
+    <article class="card">
+      <span class="meta">Section {{ index() + 1 }} / {{ c.sections.length }}</span>
+      <h2>{{ s.titre }}</h2>
+      <p class="contenu">{{ s.contenu }}</p>
+    </article>
+
+    <div class="actions">
+      <button type="button" class="btn btn-soft" [disabled]="index() === 0" (click)="precedente()">Précédent</button>
+      @if (!estDerniere()) {
+        <button type="button" class="btn btn-main" (click)="suivante()">Suivant</button>
+      } @else if (c.quizDisponible) {
+        <a class="btn btn-main" [routerLink]="['/employe/formations', c.id, 'quiz']">Passer le quiz</a>
+      }
+      @if (c.derniereTentativeId) {
+        <a class="btn btn-soft" [routerLink]="['/employe/resultats', c.derniereTentativeId]">Mon dernier résultat</a>
+      }
+    </div>
+  } @else {
+    <p class="state">Ce cours n'a pas encore de contenu.</p>
+  }
+}
