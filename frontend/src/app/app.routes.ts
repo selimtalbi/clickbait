@@ -31,6 +31,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
+      { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
     ],
   },
   { path: 'employe', component: Home, canActivate: [roleGuard('EMPLOYE')], data: { title: 'EMPLOYEE SPACE' } },
