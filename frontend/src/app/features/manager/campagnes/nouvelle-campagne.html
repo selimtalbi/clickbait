@@ -1,0 +1,165 @@
+<header class="hero">
+  <a class="retour" routerLink="/manager" aria-label="Retour au tableau de bord">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </a>
+  <div>
+    <div class="badge">
+      <span class="dot"></span>
+      <span>Simulations bienveillantes</span>
+    </div>
+    <h1>Nouvelle campagne</h1>
+    <p class="lead">
+      Choisissez un modèle d'email et les départements à entraîner. Rien n'est envoyé ici : la
+      campagne est créée en brouillon.
+    </p>
+  </div>
+</header>
+
+@if (chargement()) {
+  <p class="state">Chargement…</p>
+} @else if (erreurListes()) {
+  <p class="state state-error" role="alert">{{ erreurListes() }}</p>
+} @else {
+  <div class="layout">
+    <!-- ========== Colonne gauche : le formulaire ========== -->
+    <div class="colonne">
+      <!-- 1. Nom -->
+      <section class="card">
+        <div class="card-head">
+          <span class="icone"><span class="material-symbols-outlined">edit</span></span>
+          <div>
+            <h2>Nom de la campagne <span class="requis">*</span></h2>
+            <p>Un nom que vous reconnaîtrez facilement.</p>
+          </div>
+        </div>
+        <input
+          class="champ"
+          type="text"
+          maxlength="100"
+          placeholder="Ex. : Test de rentrée"
+          aria-label="Nom de la campagne"
+          [value]="nom()"
+          (input)="changerNom($event)"
+        />
+      </section>
+
+      <!-- 2. Modèle -->
+      <section class="card">
+        <div class="card-head">
+          <span class="icone"><span class="material-symbols-outlined">mail</span></span>
+          <div>
+            <h2>Modèle d'email <span class="requis">*</span></h2>
+            <p>Le message que vos employés recevront.</p>
+          </div>
+        </div>
+
+        @if (modeles().length === 0) {
+          <p class="vide">Aucun modèle disponible pour le moment.</p>
+        } @else {
+          <div class="choix-liste">
+            @for (m of modeles(); track m.id) {
+              <label class="choix" [class.selected]="modeleId() === m.id">
+                <input
+                  type="radio"
+                  name="modele"
+                  [checked]="modeleId() === m.id"
+                  (change)="modeleId.set(m.id)"
+                />
+                <span class="choix-texte">
+                  <span class="choix-titre">{{ m.nom }}</span>
+                  <span class="choix-detail">{{ m.objet }}</span>
+                </span>
+                <span class="material-symbols-outlined coche">
+                  {{ modeleId() === m.id ? 'check_circle' : 'radio_button_unchecked' }}
+                </span>
+              </label>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- 3. Cibles -->
+      <section class="card">
+        <div class="card-head">
+          <span class="icone"><span class="material-symbols-outlined">groups</span></span>
+          <div>
+            <h2>Cibles <span class="requis">*</span></h2>
+            <p>Un employé ne reçoit le test qu'une seule fois.</p>
+          </div>
+        </div>
+
+        @if (departements().length === 0) {
+          <p class="vide">
+            Aucun département pour le moment.
+            <a routerLink="/manager/departements">Créer un département</a>
+          </p>
+        } @else {
+          <div class="choix-liste">
+            @for (d of departements(); track d.id) {
+              <label
+                class="choix"
+                [class.selected]="departementIds().includes(d.id)"
+                [class.desactive]="d.nombreEmployes === 0"
+              >
+                <input
+                  type="checkbox"
+                  [checked]="departementIds().includes(d.id)"
+                  [disabled]="d.nombreEmployes === 0"
+                  (change)="basculerDepartement(d.id)"
+                />
+                <span class="choix-texte">
+                  <span class="choix-titre">{{ d.nom }}</span>
+                  <span class="choix-detail">
+                    {{ d.nombreEmployes === 0 ? 'Aucun employé actif' : d.nombreEmployes + (d.nombreEmployes > 1 ? ' employés' : ' employé') }}
+                  </span>
+                </span>
+                <span class="material-symbols-outlined coche">
+                  {{ departementIds().includes(d.id) ? 'check_box' : 'check_box_outline_blank' }}
+                </span>
+              </label>
+            }
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- ========== Colonne droite : récapitulatif ========== -->
+    <aside class="recap card">
+      <h2 class="recap-titre">Récapitulatif</h2>
+
+      <div class="ligne">
+        <span class="ligne-label">Nom</span>
+        <span class="ligne-valeur">{{ nom().trim() || '—' }}</span>
+      </div>
+      <div class="ligne">
+        <span class="ligne-label">Modèle</span>
+        <span class="ligne-valeur">{{ modeleChoisi()?.nom ?? '—' }}</span>
+      </div>
+      <div class="ligne">
+        <span class="ligne-label">Départements</span>
+        <span class="ligne-valeur">
+          @for (d of departementsChoisis(); track d.id; let dernier = $last) {{{ d.nom }}@if (!dernier) {, }} @empty {—}
+        </span>
+      </div>
+      <div class="ligne ligne-total">
+        <span class="ligne-label">Destinataires totaux</span>
+        <span class="ligne-valeur">{{ totalDestinataires() }}</span>
+      </div>
+      <div class="ligne">
+        <span class="ligne-label">Statut</span>
+        <span class="statut">Brouillon</span>
+      </div>
+
+      @if (succes()) {
+        <p class="message message-succes" role="status">{{ succes() }}</p>
+      }
+      @if (erreur()) {
+        <p class="message message-erreur" role="alert">{{ erreur() }}</p>
+      }
+
+      <button type="button" class="btn-principal" [disabled]="!peutCreer()" (click)="creer()">
+        {{ envoi() ? 'Création en cours…' : 'Créer la campagne' }}
+      </button>
+    </aside>
+  </div>
+}
