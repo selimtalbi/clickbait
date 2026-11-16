@@ -4,6 +4,8 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 const hash = (mdp) => bcrypt.hash(mdp, 10);
 
+// my modif 'jasser'
+const formations = require('./formations-data'); // copy formations-data.js next to seed.js
 // ---------- Base data: always seeded ----------
 
 async function seedAdmin() {
@@ -46,37 +48,37 @@ async function seedModeles() {
 }
 
 async function seedCours() {
-  const titre = 'Reconnaître un email de phishing';
-  if (await prisma.cours.findFirst({ where: { titre } })) return;
+  for (const f of formations) {
+    // Idempotent: skip a course that already exists with the same title
+    if (await prisma.cours.findFirst({ where: { titre: f.titre } })) continue;
 
-  await prisma.cours.create({
-    data: {
-      titre,
-      duree: 10,
-      description: 'Apprenez à repérer les indices d\'un email frauduleux.',
-      sections: {
-        create: [
-          { ordre: 1, titre: 'Qu\'est-ce que le phishing ?', contenu: 'Le phishing est une attaque qui se fait passer pour une source de confiance afin de voler des informations.' },
-          { ordre: 2, titre: 'Les indices à vérifier', contenu: 'Vérifiez l\'adresse de l\'expéditeur, survolez les liens avant de cliquer, méfiez-vous de l\'urgence et des fautes.' },
-          { ordre: 3, titre: 'Les bons réflexes', contenu: 'Ne cliquez pas, ne donnez jamais votre mot de passe, signalez l\'email à votre responsable sécurité.' },
-        ],
-      },
-      quiz: {
-        create: {
-          titre: 'Quiz : reconnaître le phishing',
-          questions: {
-            create: [
-              { enonce: 'Quel est le premier réflexe face à un email suspect ?', options: ['Cliquer pour vérifier', 'Ne pas cliquer et le signaler', 'Répondre à l\'expéditeur', 'Le transférer à tous'], bonneReponse: 1 },
-              { enonce: 'Que faut-il vérifier avant de cliquer sur un lien ?', options: ['La couleur du bouton', 'Le nombre de destinataires', 'L\'adresse réelle vers laquelle il pointe', 'La taille de l\'email'], bonneReponse: 2 },
-              { enonce: 'Quel élément est un signal d\'alerte classique ?', options: ['Un ton urgent et menaçant', 'Un logo net', 'Une signature', 'Une date récente'], bonneReponse: 0 },
-              { enonce: 'Votre service informatique vous demande votre mot de passe par email. Que faites-vous ?', options: ['Je l\'envoie', 'Je l\'envoie à moitié', 'Je refuse et je signale', 'J\'attends un rappel'], bonneReponse: 2 },
-              { enonce: 'Pourquoi une adresse d\'expéditeur est-elle utile à vérifier ?', options: ['Elle peut imiter un domaine connu', 'Elle indique la taille du message', 'Elle chiffre le message', 'Elle prouve que le lien est sûr'], bonneReponse: 0 },
-            ],
+    await prisma.cours.create({
+      data: {
+        titre: f.titre,
+        duree: f.dureeMinutes,
+        description: f.description,
+        sections: {
+          create: f.sections.map((s, i) => ({
+            ordre: i + 1,
+            titre: s.titre,
+            contenu: s.contenu,
+          })),
+        },
+        quiz: {
+          create: {
+            titre: `Quiz : ${f.titre}`,
+            questions: {
+              create: f.quiz.map((q) => ({
+                enonce: q.enonce,
+                options: q.options,
+                bonneReponse: q.bonneReponse,
+              })),
+            },
           },
         },
       },
-    },
-  });
+    });
+  }
 }
 
 // ---------- Demo data: only with SEED_DEMO=true ----------
