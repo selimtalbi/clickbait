@@ -6,7 +6,9 @@ router.get('/health', (req, res) => res.json({ status: 'ok' }));
 router.use('/auth', require('./auth'));
 router.use('/entreprises', require('./entreprise'));
 router.use('/modeles', auth, requireRole('MANAGER'), require('./modeles'));
+router.use('/campagnes', require('./campagnes'));
 router.use('/formation', auth, requireRole('EMPLOYE'), require('./formation'));
 router.use('/departements', auth, requireRole('MANAGER'), require('./departements'));
 router.use('/employes', auth, requireRole('MANAGER'), require('./employes'));
+
 module.exports = router;
