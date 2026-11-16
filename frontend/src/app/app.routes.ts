@@ -34,6 +34,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
+      { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
     ],
   },
   {
