@@ -1,0 +1,57 @@
+<header class="hero">
+  <div class="badge"><span class="dot"></span><span>Organisation</span></div>
+  <h1>Affecter des employés</h1>
+  <p class="lead">Choisissez un département, cochez un ou plusieurs employés, puis affectez-les. Un employé n'appartient qu'à un seul département : l'affecter ailleurs le retire de l'ancien.</p>
+</header>
+
+@if (chargement()) {
+  <p class="state">Chargement…</p>
+} @else if (erreur()) {
+  <p class="state state-error" role="alert">{{ erreur() }}</p>
+} @else if (departements().length === 0) {
+  <p class="state">Créez d'abord un département dans la page Départements.</p>
+} @else {
+  <section class="step">
+    <h2><span class="num">1</span> Département cible</h2>
+    <div class="pills" role="radiogroup" aria-label="Département cible">
+      @for (d of departements(); track d.id) {
+        <button type="button" class="pill" role="radio" [attr.aria-checked]="d.id === cible()" [class.on]="d.id === cible()" (click)="choisir(d.id)">
+          {{ d.nom }} <span class="n">{{ d.nombreEmployes }}</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">2</span> Employés</h2>
+    @if (employes().length === 0) {
+      <p class="state">Aucun employé dans votre entreprise pour le moment.</p>
+    } @else {
+      <div class="tools">
+        <button type="button" class="link" [disabled]="cible() === null" (click)="toutSelectionner()">Tout sélectionner</button>
+        <button type="button" class="link" [disabled]="selection().length === 0" (click)="vider()">Tout désélectionner</button>
+      </div>
+      <ul class="list">
+        @for (e of employes(); track e.id) {
+          <li>
+            <label class="row" [class.checked]="estCoche(e.id)" [class.off]="e.departementId === cible()">
+              <input type="checkbox" [checked]="estCoche(e.id)" [disabled]="cible() === null || e.departementId === cible()" (change)="basculer(e.id)" />
+              <span class="avatar">{{ initiales(e) }}</span>
+              <span class="who"><strong>{{ e.prenom }} {{ e.nom }}</strong><small>{{ e.email }}</small></span>
+              <span class="chip" [class.none]="!e.departementNom">{{ e.departementNom ?? 'Sans département' }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <div class="bar" role="region" aria-label="Action">
+    <span class="count">{{ selection().length }} sélectionné{{ selection().length > 1 ? 's' : '' }}</span>
+    <button type="button" class="btn" [disabled]="cible() === null || selection().length === 0 || envoi()" (click)="affecter()">
+      {{ envoi() ? 'Affectation…' : cible() === null ? 'Choisissez un département' : 'Affecter à « ' + cibleNom() + ' »' }}
+    </button>
+  </div>
+  @if (erreurAction()) { <p class="note note-error" role="alert">{{ erreurAction() }}</p> }
+  @if (message()) { <p class="note note-ok" role="status">{{ message() }}</p> }
+}

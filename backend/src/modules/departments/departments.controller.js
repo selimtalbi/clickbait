@@ -20,3 +20,5 @@ const handle = (fn, status = 200) => async (req, res) => {
 
 exports.list = handle((req) => service.listDepartments(entrepriseIdOf(req)));
 exports.create = handle((req) => service.createDepartment(entrepriseIdOf(req), req.body?.nom), 201);
+exports.assign = handle((req) =>
+  service.assignEmployees(entrepriseIdOf(req), Number(req.params.id), req.body?.employeIds));

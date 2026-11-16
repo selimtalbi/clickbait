@@ -7,6 +7,7 @@ import { ManagerLayout } from './shared/layout/manager-layout/manager-layout';
 import { EmployeeLayout } from './shared/layout/employee-layout/employee-layout';
 import { EmployeeDashboard } from './features/employee/employee-dashboard';
 import { Modeles } from './features/manager/modeles/modeles';
+import { Resultats } from './features/manager/campagnes/resultats/resultats';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -33,8 +34,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
-            { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
+      { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
+      { path: 'campagnes', pathMatch: 'full', redirectTo: 'campagnes/1/resultats' },
+      { path: 'campagnes/:id/resultats', component: Resultats },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
+      { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
     ],
   },
   {
