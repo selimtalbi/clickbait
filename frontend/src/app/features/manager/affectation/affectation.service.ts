@@ -27,7 +27,7 @@ export class AffectationService {
   private api = 'http://localhost:3000/api';
 
   departements() { return this.http.get<DepartementCompte[]>(`${this.api}/departements`); }
-  employes() { return this.http.get<Employe[]>(`${this.api}/employes`); }
+  employes() { return this.http.get<Employe[]>(`${this.api}/employes/tous`); }
   affecter(departementId: number, employeIds: number[]) {
     return this.http.patch<ResultatAffectation>(`${this.api}/departements/${departementId}/employes`, { employeIds });
   }
