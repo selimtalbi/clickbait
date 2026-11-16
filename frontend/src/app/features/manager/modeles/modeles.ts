@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Modele, ModeleService } from './modele.service';
 
 @Component({
@@ -8,6 +9,7 @@ import { Modele, ModeleService } from './modele.service';
 })
 export class Modeles implements OnInit {
   private service = inject(ModeleService);
+  private router = inject(Router);
 
   modeles = signal<Modele[]>([]);
   chargement = signal(true);
@@ -34,7 +36,7 @@ export class Modeles implements OnInit {
 
   utiliser(m: Modele) {
     this.service.choisir(m);
-    // TODO US22 : quand la page « Nouvelle campagne » existera, naviguer vers elle ici.
+    this.router.navigate(['/manager/campagnes/nouvelle']);
   }
 
   // "Support IT <support-it@x.com>" -> nom et adresse séparés

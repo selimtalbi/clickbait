@@ -33,6 +33,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
+            { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
     ],
   },

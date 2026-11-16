@@ -8,5 +8,6 @@ router.use('/entreprises', require('./entreprise'));
 router.use('/modeles', auth, requireRole('MANAGER'), require('./modeles'));
 router.use('/formation', auth, requireRole('EMPLOYE'), require('./formation'));
 router.use('/departements', auth, requireRole('MANAGER'), require('./departements'));
+router.use('/campagnes', auth, requireRole('MANAGER'), require('./campagnes'));
 
 module.exports = router;
