@@ -25,6 +25,7 @@ export class ManagerLayout {
     { label: 'Campagnes', icon: 'send' },
     { label: 'Modèles', icon: 'mail', route: '/manager/modeles' },
     { label: 'Départements', icon: 'apartment', route: '/manager/departements' },
+    { label: 'Affectation', icon: 'group_add', route: '/manager/affectation' },
     { label: 'Employés', icon: 'group' },
     { label: 'Formations', icon: 'school' },
     { label: 'Activité', icon: 'pulse_alert' },
