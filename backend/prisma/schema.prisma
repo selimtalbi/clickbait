@@ -96,6 +96,7 @@ model Campagne {
   modeleEmailId Int
   nom           String
   statut        StatutCampagne @default(BROUILLON)
+  creeLe        DateTime       @default(now())
   dateLancement DateTime? // date d'envoi réelle ou programmée
 
   entreprise  Entreprise  @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)

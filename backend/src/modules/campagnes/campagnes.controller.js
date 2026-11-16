@@ -25,6 +25,10 @@ exports.create = handle(async (req) => {
   return campagne;
 }, 201);
 
+exports.list = handle(async (req) =>
+  service.listCampaigns(entrepriseIdOf(req)),
+);
+
 function parseId(req) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {

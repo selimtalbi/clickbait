@@ -55,6 +55,33 @@ async function createCampaign(entrepriseId, { nom, modeleEmailId, departementIds
   return { ...campagne, nombreCibles: employes.length };
 }
 
+// US23 : un manager ne voit que les campagnes de son entreprise.
+// L'id auto-incrémenté suit l'ordre de création, ce qui garde aussi la liste
+// cohérente pour les anciennes données créées avant l'ajout de creeLe.
+async function listCampaigns(entrepriseId) {
+  return prisma.campagne.findMany({
+    where: { entrepriseId },
+    orderBy: [{ creeLe: 'desc' }, { id: 'desc' }],
+    select: {
+      id: true,
+      nom: true,
+      statut: true,
+      creeLe: true,
+      dateLancement: true,
+      modeleEmail: { select: { nom: true } },
+      _count: { select: { envois: true } },
+    },
+  }).then((campagnes) => campagnes.map((campagne) => ({
+    id: campagne.id,
+    nom: campagne.nom,
+    statut: campagne.statut,
+    creeLe: campagne.creeLe,
+    dateLancement: campagne.dateLancement,
+    modeleNom: campagne.modeleEmail.nom,
+    nombreCibles: campagne._count.envois,
+  })));
+}
+
 function erreur(status, message) {
   const e = new Error(message);
   e.status = status; // ADAPT: use whatever your middleware/erreurs.js reads
@@ -124,4 +151,4 @@ async function clics(campagneId, entrepriseId, tri, ordre) {
   return lignes;
 }
 
-module.exports = { createCampaign, statistiques, clics };
+module.exports = { createCampaign, listCampaigns, statistiques, clics };

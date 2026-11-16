@@ -8,6 +8,7 @@ import { EmployeeLayout } from './shared/layout/employee-layout/employee-layout'
 import { EmployeeDashboard } from './features/employee/employee-dashboard';
 import { Modeles } from './features/manager/modeles/modeles';
 import { Resultats } from './features/manager/campagnes/resultats/resultats';
+import { Campagnes } from './features/manager/campagnes/campagnes';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -35,7 +36,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
       { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
-      { path: 'campagnes', pathMatch: 'full', redirectTo: 'campagnes/1/resultats' },
+      { path: 'campagnes', component: Campagnes }, // US23
       { path: 'campagnes/:id/resultats', component: Resultats },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
