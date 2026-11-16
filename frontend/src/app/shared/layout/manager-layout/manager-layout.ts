@@ -22,7 +22,7 @@ export class ManagerLayout {
 
   items: RailItem[] = [
     { label: 'Tableau de bord', icon: 'home', route: '/manager' },
-    { label: 'Campagnes', icon: 'send' },
+    { label: 'Campagnes', icon: 'send' , route: '/manager/campagnes'},
     { label: 'Modèles', icon: 'mail', route: '/manager/modeles' },
     { label: 'Employés', icon: 'group' },
     { label: 'Formations', icon: 'school' },

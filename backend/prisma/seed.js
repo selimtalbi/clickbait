@@ -117,12 +117,92 @@ async function seedDemo() {
     });
   }
 }
+async function seedResultatsDemo() {
+  const crypto = require('crypto');
 
+  const entreprise = await prisma.entreprise.findUnique({ where: { nom: 'Acme Corp' } });
+  const modele = await prisma.modeleEmail.findFirst({ where: { nom: 'Faux support IT' } });
+  if (!entreprise || !modele) return; // demo company or templates not seeded
+
+  // Departments (RH and Finance already exist: upsert returns them unchanged)
+  const dept = {};
+  for (const nom of ['RH', 'Finance', 'IT', 'Marketing']) {
+    dept[nom] = await prisma.departement.upsert({
+      where: { entrepriseId_nom: { entrepriseId: entreprise.id, nom } },
+      update: {},
+      create: { entrepriseId: entreprise.id, nom },
+    });
+  }
+
+  // More employees so the results screen has something to show (10 employees in total with the 3 existing ones)
+  const extras = [
+    { email: 'mehdi@acme.tn', prenom: 'Mehdi', nom: 'Jlassi', dep: 'IT' },
+    { email: 'ines@acme.tn', prenom: 'Ines', nom: 'Hammami', dep: 'IT' },
+    { email: 'yassine@acme.tn', prenom: 'Yassine', nom: 'Sassi', dep: 'Marketing' },
+    { email: 'amal@acme.tn', prenom: 'Amal', nom: 'Bouzid', dep: 'Marketing' },
+    { email: 'nour@acme.tn', prenom: 'Nour', nom: 'Ayari', dep: 'Finance' },
+    { email: 'walid@acme.tn', prenom: 'Walid', nom: 'Chaabane', dep: 'RH' },
+    { email: 'rim@acme.tn', prenom: 'Rim', nom: 'Sassi', dep: 'Finance' },
+  ];
+  for (const p of extras) {
+    await prisma.utilisateur.upsert({
+      where: { email: p.email },
+      update: {},
+      create: {
+        email: p.email, prenom: p.prenom, nom: p.nom, role: 'EMPLOYE',
+        motDePasse: await hash('Employe123'), mdpTemporaire: false,
+        entrepriseId: entreprise.id, departementId: dept[p.dep].id,
+      },
+    });
+  }
+
+  // One finished campaign (find-or-create)
+  const nomCampagne = 'Simulation démo - Faux support IT';
+  let campagne = await prisma.campagne.findFirst({ where: { entrepriseId: entreprise.id, nom: nomCampagne } });
+  if (!campagne) {
+    campagne = await prisma.campagne.create({
+      data: {
+        entrepriseId: entreprise.id,
+        modeleEmailId: modele.id,
+        nom: nomCampagne,
+        statut: 'TERMINEE',
+        dateLancement: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      },
+    });
+  }
+
+  // One Envoi per employee: mixed results (2 failures, 8 sent, 4 clicked, 6 opened)
+  const employes = await prisma.utilisateur.findMany({
+    where: { entrepriseId: entreprise.id, role: 'EMPLOYE', actif: true },
+    orderBy: { id: 'asc' },
+  });
+  const base = (campagne.dateLancement ?? new Date()).getTime();
+
+  for (const [i, e] of employes.entries()) {
+    const echec = i % 5 === 4;               // every 5th email fails
+    const clique = !echec && i % 2 === 0;    // about half of the delivered emails are clicked
+    await prisma.envoi.upsert({
+      where: { campagneId_utilisateurId: { campagneId: campagne.id, utilisateurId: e.id } },
+      update: {},
+      create: {
+        campagneId: campagne.id,
+        utilisateurId: e.id,
+        lienUnique: crypto.randomBytes(24).toString('hex'),
+        dateEnvoi: echec ? null : new Date(base + i * 1000),
+        erreurEnvoi: echec ? 'SMTP 550 : boîte aux lettres indisponible' : null,
+        ouvert: !echec && i % 3 !== 1,
+        clique,
+        dateClic: clique ? new Date(base + (i + 1) * 15 * 60 * 1000) : null,
+      },
+    });
+  }
+}
 async function main() {
   await seedAdmin();
   await seedModeles();
   await seedCours();
   if (process.env.SEED_DEMO === 'true') await seedDemo();
+  if (process.env.SEED_DEMO === 'true') await seedResultatsDemo();
   console.log('Seed done' + (process.env.SEED_DEMO === 'true' ? ' (with demo data)' : ''));
 }
 

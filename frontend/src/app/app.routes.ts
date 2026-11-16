@@ -5,6 +5,7 @@ import { roleGuard } from './core/guards/role-guard';
 import { guestGuard } from './core/guards/guest-guard-guard';
 import { ManagerLayout } from './shared/layout/manager-layout/manager-layout';
 import { Modeles } from './features/manager/modeles/modeles';
+import { Resultats } from './features/manager/campagnes/resultats/resultats';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -31,6 +32,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
+      { path: 'campagnes', pathMatch: 'full', redirectTo: 'campagnes/1/resultats' },
+      { path: 'campagnes/:id/resultats', component: Resultats }
     ],
   },
   { path: 'employe', component: Home, canActivate: [roleGuard('EMPLOYE')], data: { title: 'EMPLOYEE SPACE' } },
