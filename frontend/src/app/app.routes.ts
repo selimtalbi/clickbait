@@ -12,7 +12,13 @@ import { Campagnes } from './features/manager/campagnes/campagnes';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
-
+  
+  // US25 : page PUBLIQUE, volontairement sans garde. L'employé clique depuis
+  // son email sans être connecté. Prévenir Anas avant de toucher cette ligne.
+  {
+    path: 'verification/:code',
+    loadComponent: () => import('./features/verification/verification-page').then(m => m.VerificationPage),
+  },
   // Admin : /admin redirige vers la liste des entreprises (US05)
   { path: 'admin', pathMatch: 'full', redirectTo: 'admin/entreprises' },
   {

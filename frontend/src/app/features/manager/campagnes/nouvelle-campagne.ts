@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Modele, ModeleService } from '../modeles/modele.service';
 import { Departement, DepartementService } from '../departements/departement.service';
@@ -15,6 +15,11 @@ export class NouvelleCampagne implements OnInit {
   private modeleService = inject(ModeleService);
   private departementService = inject(DepartementService);
   private campagneService = inject(CampagneService);
+  private route = inject(ActivatedRoute);
+
+  // Depuis « Utiliser » dans les Modèles, le retour doit revenir aux Modèles.
+  // Depuis la liste des campagnes, il reste naturellement sur cette liste.
+  retourVersModeles = this.route.snapshot.queryParamMap.get('source') === 'modeles';
 
   // Listes venant de l'API
   modeles = signal<Modele[]>([]);

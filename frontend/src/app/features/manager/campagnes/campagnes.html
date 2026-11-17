@@ -10,6 +10,15 @@
     </a>
   </header>
 
+  @if (resultat(); as r) {
+    <div class="message succes" role="status">
+      Campagne « {{ r.nom }} » lancée : {{ r.envoyes }} email{{ r.envoyes > 1 ? 's' : '' }} envoyé{{ r.envoyes > 1 ? 's' : '' }}.
+      @if (r.echecs > 0) {
+        <strong>{{ r.echecs }} échec{{ r.echecs > 1 ? 's' : '' }} d'envoi</strong> : ouvrez les résultats pour le détail.
+      }
+    </div>
+  }
+
   @if (erreur()) {
     <div class="message error" role="alert">
       {{ erreur() }} <button type="button" (click)="charger()">Réessayer</button>
@@ -41,6 +50,11 @@
             </p>
           </div>
           <div class="actions">
+            @if (campagne.statut === 'BROUILLON') {
+              <button type="button" class="lancer" (click)="demanderLancement(campagne)">
+                <span class="material-symbols-outlined">send</span> Lancer
+              </button>
+            }
             <a class="results" [routerLink]="['/manager/campagnes', campagne.id, 'resultats']">
               {{ campagne.statut === 'BROUILLON' ? 'Voir le détail' : 'Voir les résultats' }}
               <span class="material-symbols-outlined">arrow_forward</span>
@@ -48,6 +62,47 @@
           </div>
         </article>
       }
+    </div>
+  }
+  
+  @if (aLancer(); as c) {
+    <div class="voile" (click)="annuler()">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titre-lancement"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="modal-icone"><span class="material-symbols-outlined">send</span></span>
+        <h2 id="titre-lancement">Lancer la campagne ?</h2>
+        <p class="modal-nom">« {{ c.nom }} »</p>
+
+        @if (apercuPret()) {
+          <p>
+            <strong>{{ nombreDestinataires() }} employé{{ nombreDestinataires() > 1 ? 's' : '' }}</strong>
+            recevr{{ nombreDestinataires() > 1 ? 'ont' : 'a' }} cet email maintenant. Cette action est définitive.
+          </p>
+        } @else if (!erreurLancement()) {
+          <p>Calcul du nombre de destinataires…</p>
+        }
+
+        @if (erreurLancement()) {
+          <p class="modal-erreur" role="alert">{{ erreurLancement() }}</p>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-annuler" [disabled]="envoi()" (click)="annuler()">Annuler</button>
+          <button
+            type="button"
+            class="btn-lancer"
+            [disabled]="envoi() || !apercuPret() || nombreDestinataires() === 0"
+            (click)="confirmerLancement()"
+          >
+            {{ envoi() ? 'Envoi en cours…' : 'Lancer' }}
+          </button>
+        </div>
+      </div>
     </div>
   }
 </section>

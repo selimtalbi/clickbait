@@ -1,0 +1,52 @@
+<div class="fond">
+  @if (chargement()) {
+    <div class="carte state">
+      <p>Chargement…</p>
+    </div>
+  } @else if (erreur()) {
+    <div class="carte state">
+      <span class="material-symbols-outlined icone">link_off</span>
+      <h1>Ce lien n'est plus valide</h1>
+      <p>Il est peut-être expiré ou déjà utilisé. Aucune information n'a été enregistrée.</p>
+      <a class="bouton" routerLink="/login">Retour à la connexion</a>
+    </div>
+  } @else if (email(); as e) {
+    <div class="carte">
+      <span class="pastille"><span class="material-symbols-outlined">school</span></span>
+      <h1>Pas d'inquiétude, c'est un entraînement</h1>
+      <p class="lead">
+        Vous venez de cliquer sur un email de simulation envoyé par votre entreprise.
+        Aucune donnée n'a été collectée. C'est l'occasion d'apprendre à repérer ce type de message.
+      </p>
+
+      <div class="email-recu">
+        <p class="email-label">L'email que vous avez reçu</p>
+        <p class="email-expediteur">{{ e.expediteur }}</p>
+        <p class="email-objet">« {{ e.objet }} »</p>
+      </div>
+
+      <h2>Les indices à repérer</h2>
+      <ul class="indices">
+        @for (indice of indices(); track indice) {
+          <li>{{ indice }}</li>
+        }
+      </ul>
+
+      <section class="acces-formations" aria-label="Accès aux formations">
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        <div>
+          <h2>Continuez votre apprentissage</h2>
+          <p>
+            Connectez-vous avec votre compte employé pour suivre les formations et leurs quiz.
+            Vous n'avez pas encore vos identifiants ? Contactez votre manager.
+          </p>
+        </div>
+      </section>
+
+      <a class="bouton" routerLink="/login">
+        Se connecter aux formations
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+  }
+</div>

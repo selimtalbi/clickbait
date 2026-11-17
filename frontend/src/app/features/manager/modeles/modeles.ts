@@ -36,7 +36,8 @@ export class Modeles implements OnInit {
 
   utiliser(m: Modele) {
     this.service.choisir(m);
-    this.router.navigate(['/manager/campagnes/nouvelle']);
+    // Le formulaire sait ainsi que son bouton Retour doit revenir ici.
+    this.router.navigate(['/manager/campagnes/nouvelle'], { queryParams: { source: 'modeles' } });
   }
 
   // "Support IT <support-it@x.com>" -> nom et adresse séparés
@@ -55,8 +56,10 @@ export class Modeles implements OnInit {
       .join('');
   }
 
-  // Aperçu réaliste : on remplace les variables par un exemple
+  // L'aperçu montre une variable neutre, jamais le nom d'un employé de démonstration.
   texteApercu(m: Modele) {
-    return m.corps.replaceAll('{prenom}', 'Karim').replaceAll('{lien}', '[lien de suivi]');
+    return m.corps
+      .replaceAll('{prenom}', '[Nom de l’employé]')
+      .replace(/\{lien(?::([^}]+))?\}/g, (_m, texte) => `🔗 ${(texte || 'Cliquez ici').trim()}`);
   }
 }
