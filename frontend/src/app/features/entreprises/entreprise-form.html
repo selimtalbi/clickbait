@@ -1,0 +1,90 @@
+<div class="canvas">
+  <section class="hero" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span>
+    <div class="chip-row">
+      <span class="chip chip-glass"><i class="dot"></i>Espace administrateur</span>
+      <span class="chip chip-mint"><span class="ms">favorite</span>Accueil bienveillant</span>
+    </div>
+
+    <svg class="fish" viewBox="0 0 210 150" width="210" height="150">
+      <path d="M40 75 C15 45 5 25 0 35 C-5 52 18 72 25 76 C16 82 -3 105 1 120 C6 130 18 108 40 77Z" fill="#fc6955"/>
+      <ellipse cx="108" cy="76" rx="72" ry="52" fill="#fc6955"/>
+      <path d="M65 92 C80 115 130 120 162 96 C140 126 85 125 65 92Z" fill="#ffdf9a"/>
+      <path d="M85 27 C105 12 135 15 145 28 C130 29 105 28 85 27Z" fill="#ae3123"/>
+      <circle cx="148" cy="62" r="15" fill="#fff"/><circle cx="142" cy="63" r="8" fill="#003441"/>
+      <circle cx="140" cy="60" r="3" fill="#fff"/>
+      <path d="M174 76 C171 82 165 83 162 82" stroke="#003441" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </svg>
+
+    <div class="hero-text">
+      <h2>Un nouveau client<br /><em>prêt à apprendre.</em></h2>
+      <p>Créez son espace et le compte de son premier manager. Ses données restent isolées de celles des autres entreprises.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <a class="back" routerLink="/admin/entreprises"><span class="ms">arrow_back</span>Retour à la liste des entreprises</a>
+    <header class="brand">
+      <span class="logo"><img src="favicon-180.png" alt="" width="48" height="48" /></span>
+      <span class="brand-name">ClickBait<small>Sensibilisation positive</small></span>
+    </header>
+
+    @if (resultat(); as r) {
+      <div class="content" aria-live="polite">
+        <h1>{{ r.entreprise.nom }} est créée</h1>
+        <p class="lead">Transmettez ces identifiants au premier manager.</p>
+
+        <div class="pod pod-mint">
+          <span class="label">Email du manager</span>
+          <strong>{{ r.emailManager }}</strong>
+          <span class="label">Mot de passe temporaire</span>
+          <div class="pwd"><code>{{ r.motDePasseTemporaire }}</code>
+            <button type="button" class="btn-ghost" (click)="copier()">{{ copie() ? 'Copié' : 'Copier' }}</button>
+          </div>
+        </div>
+
+        <p class="pod pod-sun"><span class="ms">info</span>Ce mot de passe ne sera plus affiché. Copiez-le avant de quitter cette page.</p>
+        <button type="button" class="btn btn-primary" (click)="recommencer()">Créer une autre entreprise</button>
+      </div>
+    } @else {
+      <form class="content" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+        <h1>Nouvelle entreprise</h1>
+        <p class="lead">Renseignez le client et son premier manager.</p>
+
+        <label class="field">
+          <span class="label">Nom de l'entreprise *</span>
+          <input type="text" formControlName="nom" placeholder="Acme Corp" [class.bad]="invalide(f.nom)" />
+          @if (invalide(f.nom)) { <small class="err">Le nom de l'entreprise est obligatoire.</small> }
+        </label>
+
+        <div class="field">
+          <span class="label">Secteur</span>
+          <div class="chips">
+            @for (s of secteurs; track s) {
+              <button type="button" class="chip-pick" [class.on]="f.secteur.value === s" (click)="choisirSecteur(s)">{{ s }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="two">
+          <label class="field"><span class="label">Prénom du manager</span>
+            <input type="text" formControlName="prenomManager" placeholder="Sarah" /></label>
+          <label class="field"><span class="label">Nom du manager</span>
+            <input type="text" formControlName="nomManager" placeholder="Martin" /></label>
+        </div>
+
+        <label class="field">
+          <span class="label">Email du manager *</span>
+          <input type="email" formControlName="emailManager" placeholder="sarah@acme.com" [class.bad]="invalide(f.emailManager)" />
+          @if (invalide(f.emailManager)) { <small class="err">Saisissez une adresse e-mail valide.</small> }
+        </label>
+
+        @if (erreur()) { <p class="pod pod-coral" role="alert"><span class="ms">error</span>{{ erreur() }}</p> }
+
+        <button type="submit" class="btn btn-coral" [disabled]="chargement()">
+          {{ chargement() ? 'Création en cours…' : "Créer l'entreprise" }}
+        </button>
+      </form>
+    }
+  </section>
+</div>

@@ -1,0 +1,41 @@
+<a class="retour" [routerLink]="['/employe/formations', coursId]">← Retour au cours</a>
+
+@if (chargement()) {
+  <p class="state">Chargement du quiz…</p>
+} @else if (quiz(); as q) {
+  <h1>{{ q.titre }}</h1>
+  <p class="lead">Répondez à toutes les questions ({{ q.questions.length }}) pour valider le quiz.</p>
+
+  @for (question of q.questions; track question.id; let i = $index) {
+    <fieldset class="card question">
+      <legend class="meta">Question {{ i + 1 }} / {{ q.questions.length }}</legend>
+      <h2>{{ question.enonce }}</h2>
+      @for (option of question.options; track $index) {
+        <label class="option" [class.choisie]="choix()[question.id] === $index">
+          <input
+            type="radio"
+            [name]="'q' + question.id"
+            [checked]="choix()[question.id] === $index"
+            (change)="choisir(question.id, $index)"
+          />
+          <span>{{ option }}</span>
+        </label>
+      }
+    </fieldset>
+  }
+
+  @if (erreur()) {
+    <p class="state state-error" role="alert">{{ erreur() }}</p>
+  }
+
+  <div class="actions">
+    <button type="button" class="btn btn-main" [disabled]="!toutRepondu() || envoi()" (click)="soumettre()">
+      {{ envoi() ? 'Envoi…' : 'Valider mes réponses' }}
+    </button>
+    @if (!toutRepondu()) {
+      <span class="state">{{ restantes() }} question(s) restante(s)</span>
+    }
+  </div>
+} @else if (erreur()) {
+  <p class="state state-error" role="alert">{{ erreur() }}</p>
+}

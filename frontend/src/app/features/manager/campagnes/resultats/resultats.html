@@ -1,0 +1,115 @@
+<section class="page">
+  <!-- Top bar -->
+  <div class="topbar">
+    <a class="back" routerLink="/manager/campagnes">
+      <span aria-hidden="true">←</span> Retour aux campagnes
+    </a>
+    <span class="badge"><i class="dot"></i>Résultats de campagne</span>
+  </div>
+
+  <!-- Header -->
+  <header class="head">
+    <h1>{{ stats()?.campagne?.nom ?? 'Résultats' }}</h1>
+    <p class="subtitle">
+      Suivez la diffusion et les clics pour accompagner vos équipes avec bienveillance, sans culpabilisation.
+    </p>
+  </header>
+
+  @if (erreur(); as message) {
+    <div class="error" role="alert">
+      <span class="error-icon" aria-hidden="true">!</span>
+      <div class="error-text">
+        <strong>Une erreur est survenue</strong>
+        <p>{{ message }}</p>
+      </div>
+      <button type="button" class="retry" (click)="charger()" [disabled]="chargement()">Réessayer</button>
+    </div>
+  }
+
+  @if (stats(); as s) {
+    <!-- KPI cards -->
+    <div class="cards">
+      <article class="card c-sent">
+        <span class="label">Emails envoyés</span>
+        <strong>{{ s.envoyes }}</strong>
+      </article>
+      <article class="card c-fail">
+        <span class="label">Échecs d'envoi</span>
+        <strong [class.bad]="s.echecs > 0">{{ s.echecs }}</strong>
+      </article>
+      <article class="card c-rate">
+        <span class="label">Taux de clic</span>
+        <strong>{{ s.tauxClic === null ? 'S/O' : s.tauxClic.toFixed(1) + ' %' }}</strong>
+      </article>
+      <article class="card c-trap">
+        <span class="label">Utilisateurs piégés</span>
+        <strong>{{ s.pieges }}</strong>
+      </article>
+    </div>
+
+    <!-- Table panel -->
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Employés à accompagner <span class="count">{{ clics().length }}</span></h2>
+          <p>Ceux qui ont cliqué sur le lien de la simulation.</p>
+        </div>
+        <button type="button" class="refresh" (click)="charger()" [disabled]="chargement()">
+          {{ chargement() ? 'Actualisation…' : 'Actualiser' }}
+        </button>
+      </div>
+
+      @if (clics().length === 0) {
+        <div class="empty">
+          {{ s.envoyes === 0 ? "Aucun email n'a encore été envoyé pour cette campagne." : "Personne n'a cliqué pour le moment. Bravo à vos équipes !" }}
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col" [attr.aria-sort]="tri() === 'departement' ? (ordre() === 'asc' ? 'ascending' : 'descending') : 'none'">
+                  <button type="button" class="sort" [class.active]="tri() === 'departement'" (click)="trierPar('departement')">
+                    Département <span class="arrow">{{ tri() === 'departement' ? (ordre() === 'asc' ? '▲' : '▼') : '↕' }}</span>
+                  </button>
+                </th>
+                <th scope="col" [attr.aria-sort]="tri() === 'date' ? (ordre() === 'asc' ? 'ascending' : 'descending') : 'none'">
+                  <button type="button" class="sort" [class.active]="tri() === 'date'" (click)="trierPar('date')">
+                    Date et heure du clic <span class="arrow">{{ tri() === 'date' ? (ordre() === 'asc' ? '▲' : '▼') : '↕' }}</span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ligne of clics(); track ligne.utilisateurId) {
+                <tr>
+                  <td>
+                    <span class="person">
+                      <span class="avatar" aria-hidden="true">{{ ligne.nom.charAt(0) }}</span>
+                      {{ ligne.nom }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (ligne.departement) {
+                      <span class="chip">{{ ligne.departement }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td class="date">{{ ligne.dateClic | date: 'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else if (chargement()) {
+    <div class="cards" aria-busy="true" aria-label="Chargement">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="card skeleton"></div>
+      }
+    </div>
+  }
+</section>

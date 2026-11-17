@@ -1,0 +1,86 @@
+<section class="carte" aria-labelledby="titre">
+  <img class="logo" src="clickbait-logo2.png" alt="ClickBait Awareness" />
+
+  <h1 id="titre">Modifier mot de passe</h1>
+
+  <form [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+    <!-- Ancien -->
+    <div class="champ">
+      <label for="ancien">Ancien mot de passe</label>
+      <div class="saisie">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="3" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        <input id="ancien" [type]="voir.ancien ? 'text' : 'password'"
+               formControlName="ancienMotDePasse" autocomplete="current-password"
+               placeholder="Saisissez votre mot de passe actuel" />
+        <button type="button" class="oeil" (click)="basculer('ancien')"
+                [attr.aria-pressed]="voir.ancien">
+          {{ voir.ancien ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Nouveau -->
+    <div class="champ">
+      <label for="nouveau">Nouveau mot de passe</label>
+      <div class="saisie">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="3" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        <input id="nouveau" [type]="voir.nouveau ? 'text' : 'password'"
+               formControlName="nouveauMotDePasse" autocomplete="new-password"
+               aria-describedby="regles" placeholder="Choisissez un nouveau mot de passe" />
+        <button type="button" class="oeil" (click)="basculer('nouveau')"
+                [attr.aria-pressed]="voir.nouveau">
+          {{ voir.nouveau ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+
+      @if (nouveau.value) {
+        <div class="force" [attr.data-niveau]="score">
+          <span></span><span></span><span></span>
+          <em>{{ niveau }}</em>
+        </div>
+      }
+
+      <ul id="regles" class="regles">
+        @for (r of regles; track r.label) {
+          <li [class.ok]="r.ok">{{ r.label }}</li>
+        }
+      </ul>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="champ">
+      <label for="confirmation">Confirmer le nouveau mot de passe</label>
+      <div class="saisie">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="3" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        <input id="confirmation" [type]="voir.confirmation ? 'text' : 'password'"
+               formControlName="confirmation" autocomplete="new-password"
+               placeholder="Saisissez-le à nouveau" />
+        <button type="button" class="oeil" (click)="basculer('confirmation')"
+                [attr.aria-pressed]="voir.confirmation">
+          {{ voir.confirmation ? 'Masquer' : 'Afficher' }}
+        </button>
+      </div>
+      @if (confirmationDifferente) {
+        <small class="aide-err" role="alert">La confirmation doit être identique.</small>
+      }
+    </div>
+
+    @if (erreur) { <p class="alerte alerte--err" role="alert">{{ erreur }}</p> }
+    @if (succes) { <p class="alerte alerte--ok" role="status">{{ succes }}</p> }
+
+    <button type="submit" class="btn" [disabled]="form.invalid || chargement">
+      {{ chargement ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </form>
+
+  <a class="retour" [routerLink]="lienProfil">← Retour au profil</a>
+</section>

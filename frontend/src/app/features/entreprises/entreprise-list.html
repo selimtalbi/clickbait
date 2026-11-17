@@ -1,0 +1,70 @@
+<header class="head">
+  <div class="intro">
+    <span class="badge"><i class="dot"></i>Plateforme • Clients</span>
+    <h1>Entreprises</h1>
+    <p>Suivez les entreprises clientes de la plateforme, en un coup d'œil.</p>
+  </div>
+  <div class="actions">
+    @if (!chargement() && !erreur()) {
+      <span class="metric"><span class="ms">domain</span><b>{{ total() }}</b> {{ total() > 1 ? 'entreprises' : 'entreprise' }}</span>
+    }
+    <a class="btn-add" routerLink="/admin/entreprises/nouvelle"><span class="ms">add_business</span>Nouvelle entreprise</a>
+    <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
+  </div>
+</header>
+
+@if (chargement()) {
+  <div class="list" aria-busy="true" aria-live="polite">
+    @for (i of [1, 2, 3]; track i) { <div class="row skeleton"></div> }
+  </div>
+} @else if (erreur()) {
+  <div class="pod pod-coral" role="alert">
+    <span class="ms">error</span><span>{{ erreur() }}</span>
+    <button type="button" class="btn-ghost" (click)="charger(page())">Réessayer</button>
+  </div>
+} @else if (entreprises().length === 0) {
+  <div class="empty">
+    <span class="ms">domain</span>
+    <h2>Aucune entreprise pour le moment</h2>
+    <p>Créez la première pour accueillir un client et son manager.</p>
+    <a class="btn-add" routerLink="/admin/entreprises/nouvelle">Créer une entreprise</a>
+  </div>
+} @else {
+  <ul class="list">
+    @for (e of entreprises(); track e.id; let i = $index) {
+      <li class="row">
+        <div class="id">
+          <span [class]="'avatar c' + (i % 4)">{{ initiales(e.nom) }}</span>
+          <div class="who">
+            <strong>{{ e.nom }}</strong>
+            @if (e.secteur) { <span class="sector">{{ e.secteur }}</span> }
+          </div>
+        </div>
+        <div class="cell">
+          <span class="label">Statut</span>
+          <span class="st" [class.susp]="e.statut === 'SUSPENDUE'"><i class="sdot"></i>{{ e.statut === 'ACTIVE' ? 'Active' : 'Suspendue' }}</span>
+        </div>
+        <div class="cell">
+          <span class="label">Employés</span>
+          <span class="val">{{ e.nombreEmployes }} {{ e.nombreEmployes > 1 ? 'employés' : 'employé' }}</span>
+        </div>
+        <div class="cell">
+          <span class="label">Créée le</span>
+          <span class="val">{{ formatDate(e.dateCreation) }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <nav class="pager" aria-label="Pagination">
+    <p>Affichage de <b>{{ entreprises().length }}</b> sur <b>{{ total() }}</b> • Page {{ page() }} sur {{ totalPages() }}</p>
+    <div class="pg">
+      <button type="button" class="pg-nav" [disabled]="page() <= 1" (click)="charger(page() - 1)"><span class="ms">arrow_back</span>Précédent</button>
+      @for (p of pages(); track $index) {
+        @if (p === '…') { <span class="gap">…</span> }
+        @else { <button type="button" class="pg-num" [class.on]="p === page()" [attr.aria-current]="p === page() ? 'page' : null" (click)="aller(p)">{{ p }}</button> }
+      }
+      <button type="button" class="pg-nav" [disabled]="page() >= totalPages()" (click)="charger(page() + 1)">Suivant<span class="ms">arrow_forward</span></button>
+    </div>
+  </nav>
+}

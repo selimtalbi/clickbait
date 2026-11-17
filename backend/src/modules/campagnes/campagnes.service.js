@@ -1,0 +1,237 @@
+const crypto = require('crypto');
+const prisma = require('../../lib/prisma');
+const HttpError = require('../../utils/httpError');
+const { envoyer } = require('../../utils/mailer');
+
+// US22 : crée une campagne en BROUILLON + une ligne d'envoi par employé ciblé.
+// Rien n'est envoyé ici (c'est US24). Le statut vaut BROUILLON par défaut (schema.prisma).
+async function createCampaign(entrepriseId, { nom, modeleEmailId, departementIds } = {}) {
+  // 1. Nom : obligatoire, 100 caractères maximum
+  const name = (typeof nom === 'string' ? nom : '').trim().replace(/\s+/g, ' ');
+  if (!name) throw new HttpError(400, 'Le nom de la campagne est obligatoire.');
+  if (name.length > 100) throw new HttpError(400, 'Le nom est trop long (100 caractères maximum).');
+
+  // 2. Modèle d'email : il doit exister
+  const modeleId = Number(modeleEmailId);
+  if (!Number.isInteger(modeleId) || modeleId <= 0) throw new HttpError(400, "Choisissez un modèle d'email.");
+  const modele = await prisma.modeleEmail.findUnique({ where: { id: modeleId }, select: { id: true } });
+  if (!modele) throw new HttpError(400, "Ce modèle d'email n'existe pas.");
+
+  // 3. Départements : au moins un, et tous de MON entreprise
+  const demandes = Array.isArray(departementIds) ? departementIds.map(Number) : [];
+  if (demandes.length === 0) throw new HttpError(400, 'Choisissez au moins un département.');
+  if (demandes.some((id) => !Number.isInteger(id) || id <= 0)) throw new HttpError(400, 'Départements invalides.');
+  const ids = [...new Set(demandes)];
+  const trouves = await prisma.departement.findMany({
+    where: { id: { in: ids }, entrepriseId }, // critère 4 : jamais un département d'une autre entreprise
+    select: { id: true },
+  });
+  if (trouves.length !== ids.length) {
+    throw new HttpError(400, 'Un des départements choisis est introuvable dans votre entreprise.');
+  }
+
+  // 4. Employés ciblés : mêmes règles que le compteur de la page Départements
+  const employes = await prisma.utilisateur.findMany({
+    where: { entrepriseId, role: 'EMPLOYE', actif: true, departementId: { in: ids } },
+    select: { id: true },
+  });
+  if (employes.length === 0) throw new HttpError(400, 'Aucun employé actif dans les départements choisis.');
+
+  // 5. Tout ou rien : la campagne ET ses envois sont créés dans une seule opération
+  const campagne = await prisma.campagne.create({
+    data: {
+      entrepriseId,
+      modeleEmailId: modeleId,
+      nom: name,
+      envois: {
+        create: employes.map((e) => ({
+          utilisateurId: e.id,
+          lienUnique: crypto.randomBytes(16).toString('hex'), // jeton aléatoire, impossible à deviner
+        })),
+      },
+    },
+    select: { id: true, nom: true, statut: true, modeleEmailId: true },
+  });
+
+  return { ...campagne, nombreCibles: employes.length };
+}
+
+// US23 : un manager ne voit que les campagnes de son entreprise.
+// L'id auto-incrémenté suit l'ordre de création, ce qui garde aussi la liste
+// cohérente pour les anciennes données créées avant l'ajout de creeLe.
+async function listCampaigns(entrepriseId) {
+  return prisma.campagne.findMany({
+    where: { entrepriseId },
+    orderBy: [{ creeLe: 'desc' }, { id: 'desc' }],
+    select: {
+      id: true,
+      nom: true,
+      statut: true,
+      creeLe: true,
+      dateLancement: true,
+      modeleEmail: { select: { nom: true } },
+      _count: { select: { envois: { where: { utilisateur: { actif: true } } } } },
+    },
+  }).then((campagnes) => campagnes.map((campagne) => ({
+    id: campagne.id,
+    nom: campagne.nom,
+    statut: campagne.statut,
+    creeLe: campagne.creeLe,
+    dateLancement: campagne.dateLancement,
+    modeleNom: campagne.modeleEmail.nom,
+    nombreCibles: campagne._count.envois,
+  })));
+}
+
+// ---- US24 : lancer une campagne ----
+
+// Adresse du site Angular : sert à fabriquer le lien de suivi de chaque employé.
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:4200';
+
+// Seuls les employés actifs reçoivent l'email.
+const envoisActifs = { utilisateur: { actif: true } };
+
+// Remplace les « trous » du modèle par les vraies valeurs.
+// Remplace {prenom} normalement, et transforme {lien} ou {lien:Texte affiché}
+// en vrai lien HTML : le texte visible est différent de l'adresse réelle (technique de phishing classique).
+function remplirHtml(texte, prenom, lien) {
+  let corps = texte.replaceAll('{prenom}', prenom);
+  corps = corps.replace(/\{lien(?::([^}]+))?\}/g, (_match, texteLien) => {
+    const affiche = (texteLien || 'Cliquez ici').trim();
+    return `<a href="${lien}" style="color:#003441;font-weight:700;">${affiche}</a>`;
+  });
+  corps = corps.replace(/\n/g, '<br>');
+  return `<!DOCTYPE html><html><body style="font-family:sans-serif;font-size:15px;color:#1a1a1a;">${corps}</body></html>`;
+}
+
+// Critère 1 : donne le nombre exact de destinataires, pour la fenêtre de confirmation.
+async function apercuLancement(campagneId, entrepriseId) {
+  const campagne = await prisma.campagne.findFirst({
+    where: { id: campagneId, entrepriseId },
+    select: { id: true, nom: true, statut: true, _count: { select: { envois: { where: envoisActifs } } } },
+  });
+  if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+  return { id: campagne.id, nom: campagne.nom, statut: campagne.statut, nombreDestinataires: campagne._count.envois };
+}
+
+// Critères 2 à 5 : envoie un email par employé, passe la campagne à EN_COURS, note les erreurs.
+async function lancerCampagne(campagneId, entrepriseId) {
+  const campagne = await prisma.campagne.findFirst({
+    where: { id: campagneId, entrepriseId }, // jamais la campagne d'une autre entreprise
+    select: {
+      id: true,
+      nom: true,
+      modeleEmail: { select: { expediteur: true, objet: true, corps: true } },
+      envois: {
+        where: envoisActifs,
+        select: { id: true, lienUnique: true, utilisateur: { select: { prenom: true, email: true } } },
+      },
+    },
+  });
+  if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+  if (campagne.envois.length === 0) throw new HttpError(400, "Cette campagne n'a aucun destinataire.");
+
+  // Critère 4 : « passe à EN_COURS seulement si c'est encore BROUILLON », en une seule opération.
+  // Si deux clics arrivent en même temps, un seul réussit (count = 1), l'autre reçoit 0.
+  const verrou = await prisma.campagne.updateMany({
+    where: { id: campagne.id, entrepriseId, statut: 'BROUILLON' },
+    data: { statut: 'EN_COURS', dateLancement: new Date() },
+  });
+  if (verrou.count === 0) throw new HttpError(409, 'Cette campagne a déjà été lancée.');
+
+  const modele = campagne.modeleEmail;
+  let envoyes = 0;
+  let echecs = 0;
+
+  // Critère 2 : un email par employé, avec son lien unique.
+  for (const envoi of campagne.envois) {
+    const lien = `${FRONTEND_URL}/verification/${envoi.lienUnique}`;
+    try {
+      await envoyer({
+        from: modele.expediteur,
+        to: envoi.utilisateur.email,
+        subject: modele.objet,
+        html: remplirHtml(modele.corps, envoi.utilisateur.prenom, lien),
+      });
+      await prisma.envoi.update({ where: { id: envoi.id }, data: { dateEnvoi: new Date(), erreurEnvoi: null } });
+      envoyes++;
+    } catch (err) {
+      // Critère 5 : on garde l'erreur et on continue avec les autres employés.
+      await prisma.envoi.update({ where: { id: envoi.id }, data: { erreurEnvoi: String(err.message).slice(0, 500) } });
+      echecs++;
+    }
+  }
+
+  return { id: campagne.id, nom: campagne.nom, statut: 'EN_COURS', envoyes, echecs };
+}
+
+function erreur(status, message) {
+  const e = new Error(message);
+  e.status = status; // ADAPT: use whatever your middleware/erreurs.js reads
+  return e;
+}
+
+// Tenant isolation: a manager only sees campaigns of their own company. 404, not 403.
+async function campagneDeLEntreprise(id, entrepriseId) {
+  const campagne = await prisma.campagne.findFirst({
+    where: { id, entrepriseId },
+    select: { id: true, nom: true, statut: true },
+  });
+  if (!campagne) throw erreur(404, 'Campagne introuvable');
+  return campagne;
+}
+
+// One definition shared by US29, US30 and US31, so they can never disagree.
+const envoyesWhere = (campagneId) => ({ campagneId, dateEnvoi: { not: null }, erreurEnvoi: null });
+const piegesWhere = (campagneId) => ({ ...envoyesWhere(campagneId), clique: true });
+
+// US29 + US30
+async function statistiques(campagneId, entrepriseId) {
+  const campagne = await campagneDeLEntreprise(campagneId, entrepriseId);
+
+  const [envoyes, echecs, pieges] = await Promise.all([
+    prisma.envoi.count({ where: envoyesWhere(campagneId) }),
+    prisma.envoi.count({ where: { campagneId, erreurEnvoi: { not: null } } }),
+    prisma.envoi.count({ where: piegesWhere(campagneId) }),
+  ]);
+
+  const tauxClic = envoyes === 0 ? null : Math.round((pieges / envoyes) * 1000) / 10;
+  return { campagne, envoyes, echecs, pieges, tauxClic };
+}
+
+// US31
+async function clics(campagneId, entrepriseId, tri, ordre) {
+  await campagneDeLEntreprise(campagneId, entrepriseId);
+
+  const envois = await prisma.envoi.findMany({
+    where: piegesWhere(campagneId),
+    select: {
+      dateClic: true,
+      utilisateur: {
+        select: { id: true, nom: true, prenom: true, departement: { select: { nom: true } } },
+      },
+    },
+  });
+
+  const lignes = envois.map((e) => ({
+    utilisateurId: e.utilisateur.id,
+    nom: `${e.utilisateur.prenom} ${e.utilisateur.nom}`,
+    departement: e.utilisateur.departement?.nom ?? null,
+    dateClic: (e.dateClic ?? new Date(0)).toISOString(),
+  }));
+
+  const sens = ordre === 'asc' ? 1 : -1;
+  lignes.sort((a, b) => {
+    if (tri === 'departement') {
+      if (a.departement === null && b.departement !== null) return 1; // no department: always last
+      if (b.departement === null && a.departement !== null) return -1;
+      const cmp = (a.departement ?? '').localeCompare(b.departement ?? '', 'fr');
+      return cmp !== 0 ? cmp * sens : a.dateClic.localeCompare(b.dateClic);
+    }
+    return a.dateClic.localeCompare(b.dateClic) * sens;
+  });
+
+  return lignes;
+}
+
+module.exports = { createCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };

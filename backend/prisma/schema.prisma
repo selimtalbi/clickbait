@@ -56,22 +56,22 @@ model Departement {
 }
 
 model Utilisateur {
-  id                  Int      @id @default(autoincrement())
-  nom                 String
-  prenom              String
-  email               String   @unique
-  motDePasse          String   // hash bcrypt, jamais en clair
-  role                Role
-  mdpTemporaire       Boolean  @default(true) // force le changement (US02)
-  actif               Boolean  @default(true) // suppression logique (US18)
-  entrepriseId        Int?     // null pour l'admin plateforme
-  departementId       Int?
+  id            Int     @id @default(autoincrement())
+  nom           String
+  prenom        String
+  email         String  @unique
+  motDePasse    String // hash bcrypt, jamais en clair
+  role          Role
+  mdpTemporaire Boolean @default(true) // force le changement (US02)
+  actif         Boolean @default(true) // suppression logique (US18)
+  entrepriseId  Int? // null pour l'admin plateforme
+  departementId Int?
 
-  entreprise   Entreprise?     @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
-  departement  Departement?    @relation(fields: [departementId], references: [id], onDelete: SetNull)
-  envois       Envoi[]
-  logs         Log[]
-  tentatives   TentativeQuiz[]
+  entreprise  Entreprise?     @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
+  departement Departement?    @relation(fields: [departementId], references: [id], onDelete: SetNull)
+  envois      Envoi[]
+  logs        Log[]
+  tentatives  TentativeQuiz[]
 
   @@map("utilisateurs")
 }
@@ -79,11 +79,11 @@ model Utilisateur {
 // ───────────── Campagnes ─────────────
 
 model ModeleEmail {
-  id          Int    @id @default(autoincrement())
-  nom         String
-  objet       String
-  expediteur  String
-  corps       String // contient {prenom} et {lien}
+  id         Int    @id @default(autoincrement())
+  nom        String
+  objet      String
+  expediteur String
+  corps      String // contient {prenom} et {lien}
 
   campagnes Campagne[]
 
@@ -91,12 +91,13 @@ model ModeleEmail {
 }
 
 model Campagne {
-  id                 Int            @id @default(autoincrement())
-  entrepriseId       Int
-  modeleEmailId      Int
-  nom                String
-  statut             StatutCampagne @default(BROUILLON)
-  dateLancement      DateTime?      // date d'envoi réelle ou programmée
+  id            Int            @id @default(autoincrement())
+  entrepriseId  Int
+  modeleEmailId Int
+  nom           String
+  statut        StatutCampagne @default(BROUILLON)
+  creeLe        DateTime       @default(now())
+  dateLancement DateTime? // date d'envoi réelle ou programmée
 
   entreprise  Entreprise  @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
   modeleEmail ModeleEmail @relation(fields: [modeleEmailId], references: [id])
@@ -113,7 +114,7 @@ model Envoi {
   utilisateurId Int
   lienUnique    String    @unique // jeton aléatoire (crypto.randomBytes)
   dateEnvoi     DateTime?
-  erreurEnvoi   String?   // échec SMTP visible (US24)
+  erreurEnvoi   String? // échec SMTP visible (US24)
   ouvert        Boolean   @default(false)
   clique        Boolean   @default(false)
   dateClic      DateTime?
@@ -130,7 +131,7 @@ model Envoi {
 model Cours {
   id          Int    @id @default(autoincrement())
   titre       String
-  duree       Int    // minutes
+  duree       Int // minutes
   description String
 
   sections Section[]
@@ -158,18 +159,18 @@ model Quiz {
   titre   String
 
   cours      Cours           @relation(fields: [coursId], references: [id], onDelete: Cascade)
-  questions  Question[]      // 5 à 10, contrôlé côté service
+  questions  Question[] // 5 à 10, contrôlé côté service
   tentatives TentativeQuiz[]
 
   @@map("quiz")
 }
 
 model Question {
-  id            Int      @id @default(autoincrement())
-  quizId        Int
-  enonce        String
-  options       String[] // liste des choix
-  bonneReponse  Int      // index dans options
+  id           Int      @id @default(autoincrement())
+  quizId       Int
+  enonce       String
+  options      String[] // liste des choix
+  bonneReponse Int // index dans options
 
   quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
@@ -177,14 +178,15 @@ model Question {
 }
 
 model TentativeQuiz {
-  id            Int      @id @default(autoincrement())
+  id            Int         @id @default(autoincrement())
   utilisateurId Int
   quizId        Int
-  score         Int      // nombre de bonnes réponses
-  date          DateTime @default(now())
-
-  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
-  quiz        Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  score         Int // nombre de bonnes réponses
+  date          DateTime    @default(now())
+  total         Int         @default(0)
+  reponses      Int[]       @default([])
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  quiz          Quiz        @relation(fields: [quizId], references: [id], onDelete: Cascade)
 
   @@map("tentatives_quiz")
 }
@@ -193,7 +195,7 @@ model TentativeQuiz {
 
 model Log {
   id            Int      @id @default(autoincrement())
-  utilisateurId Int?     // null si connexion échouée (email inconnu)
+  utilisateurId Int? // null si connexion échouée (email inconnu)
   date          DateTime @default(now())
   action        String
 

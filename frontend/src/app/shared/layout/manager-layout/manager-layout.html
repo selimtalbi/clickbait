@@ -1,0 +1,58 @@
+<div class="blobs" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<aside class="rail">
+  <div>
+    <div class="brand">
+      <img class="brand-logo" src="favicon-180.png" alt="ClickBait" />
+      <div class="brand-text">
+        <span class="brand-name">ClickBait</span>
+        <span class="brand-sub">Espace Manager</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Navigation principale">
+      @for (item of items; track item.label) {
+        @if (item.route) {
+          <a
+            class="item"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <span class="icon-wrap"><span class="material-symbols-outlined">{{ item.icon }}</span></span>
+            <span class="label">{{ item.label }}</span>
+          </a>
+        } @else {
+          <span class="item disabled" aria-disabled="true" title="Bientôt disponible">
+            <span class="icon-wrap"><span class="material-symbols-outlined">{{ item.icon }}</span></span>
+            <span class="label">{{ item.label }}</span>
+          </span>
+        }
+      }
+    </nav>
+  </div>
+
+  <div class="rail-bottom">
+    <div class="item profile">
+      <span class="avatar"><span class="material-symbols-outlined">person</span></span>
+      <span class="profile-text">
+        <span class="profile-name">Manager</span>
+        <span class="profile-sub">Espace entreprise</span>
+      </span>
+    </div>
+    <button type="button" class="item" (click)="logout()">
+      <span class="icon-wrap"><span class="material-symbols-outlined">logout</span></span>
+      <span class="label">Se déconnecter</span>
+    </button>
+  </div>
+</aside>
+
+<div class="scrim"></div>
+
+<div class="content">
+  <main><router-outlet /></main>
+</div>
