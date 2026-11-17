@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CampagneListee, CampagneService } from './campagne.service';
+import { CampagneListee, CampagneService, ResultatLancement } from './campagne.service';
 
 @Component({
   selector: 'app-campagnes',
@@ -15,6 +15,15 @@ export class Campagnes implements OnInit {
   campagnes = signal<CampagneListee[]>([]);
   chargement = signal(true);
   erreur = signal('');
+
+  
+  // US24 : lancement
+  aLancer = signal<CampagneListee | null>(null); // la campagne dont la fenêtre est ouverte
+  apercuPret = signal(false); // le nombre de destinataires est-il arrivé ?
+  nombreDestinataires = signal(0);
+  envoi = signal(false); // envoi en cours
+  erreurLancement = signal('');
+  resultat = signal<ResultatLancement | null>(null);
 
   ngOnInit() {
     this.charger();
@@ -31,6 +40,49 @@ export class Campagnes implements OnInit {
       error: (err) => {
         this.erreur.set(err.error?.message ?? 'Impossible de charger les campagnes.');
         this.chargement.set(false);
+      },
+    });
+  }
+
+    // Clic sur « Lancer » : on ouvre la fenêtre et on demande le nombre de destinataires.
+  demanderLancement(campagne: CampagneListee) {
+    this.aLancer.set(campagne);
+    this.apercuPret.set(false);
+    this.erreurLancement.set('');
+    this.resultat.set(null);
+    this.service.apercuLancement(campagne.id).subscribe({
+      next: (apercu) => {
+        this.nombreDestinataires.set(apercu.nombreDestinataires);
+        this.apercuPret.set(true);
+      },
+      error: (err) => {
+        this.erreurLancement.set(err.error?.message ?? 'Impossible de calculer le nombre de destinataires.');
+      },
+    });
+  }
+
+  annuler() {
+    if (this.envoi()) return; // on ne ferme pas pendant l'envoi
+    this.aLancer.set(null);
+  }
+
+  // Clic sur « Lancer » dans la fenêtre : l'envoi part pour de bon.
+  confirmerLancement() {
+    const campagne = this.aLancer();
+    if (!campagne || this.envoi()) return;
+
+    this.envoi.set(true);
+    this.erreurLancement.set('');
+    this.service.lancer(campagne.id).subscribe({
+      next: (resultat) => {
+        this.resultat.set(resultat);
+        this.aLancer.set(null);
+        this.envoi.set(false);
+        this.charger(); // la liste se rafraîchit : le statut devient « En cours »
+      },
+      error: (err) => {
+        this.erreurLancement.set(err.error?.message ?? 'Le lancement a échoué.');
+        this.envoi.set(false);
       },
     });
   }

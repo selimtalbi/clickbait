@@ -22,28 +22,36 @@ async function seedAdmin() {
 const modeles = [
   {
     nom: 'Faux support IT',
-    expediteur: 'Support IT <support-it@entreprise-securite.com>',
-    objet: 'Action requise : mettez à jour votre mot de passe',
-    corps: 'Bonjour {prenom},\n\nDans le cadre de la mise en conformité annuelle, votre mot de passe expire aujourd\'hui. Mettez-le à jour avant 18h : {lien}\n\nService Informatique',
+    expediteur: 'Centre de sécurité Microsoft 365 <securite@micros0ft-acces.example>',
+    objet: 'URGENT : votre accès Microsoft 365 sera suspendu aujourd’hui',
+    corps: 'Bonjour {prenom},\n\nNotre contrôle de sécurité a détecté que votre session Microsoft 365 n\'a pas été revalidée. Sans action avant 17h30, l\'accès à Outlook, Teams et OneDrive sera temporairement suspendu afin de protéger votre compte.\n\nCette vérification est obligatoire pour tous les collaborateurs et ne prend que quelques secondes.\n\n{lien:Conserver mon accès Microsoft 365}\n\nMerci de ne pas transférer ce message : le délai de mise en conformité expire aujourd\'hui.\n\nCentre de sécurité Microsoft 365',
   },
   {
-    nom: 'Faux colis',
-    expediteur: 'Livraison Express <suivi@livraison-express-info.com>',
-    objet: 'Votre colis est en attente de livraison',
-    corps: 'Bonjour {prenom},\n\nVotre colis n\'a pas pu être livré. Confirmez votre adresse sous 24h : {lien}\n\nService Livraison',
+    // Le nom précédent permet de remplacer « Faux colis » dans les bases déjà seedées.
+    ancienNom: 'Faux colis',
+    nom: 'Fausse facture fournisseur',
+    expediteur: 'Comptabilité fournisseurs <factures@cornpta-entreprise.example>',
+    objet: 'Action requise avant 16h : facture fournisseur en attente',
+    corps: 'Bonjour {prenom},\n\nUne facture fournisseur a été déposée dans le portail de comptabilité avec votre nom comme validateur. Le règlement est bloqué jusqu\'à votre confirmation.\n\nMerci de vérifier le montant et de valider la demande avant 16h aujourd\'hui ; passé ce délai, le fournisseur sera automatiquement relancé et le dossier signalé comme en retard.\n\n{lien:Ouvrir la facture et valider}\n\nCordialement,\nPôle Comptabilité fournisseurs',
   },
   {
     nom: 'Faux RH',
-    expediteur: 'Ressources Humaines <rh@entreprise-rh-portail.com>',
-    objet: 'Nouvelle politique de télétravail : confirmation requise',
-    corps: 'Bonjour {prenom},\n\nMerci de consulter et confirmer la nouvelle politique de télétravail : {lien}\n\nL\'équipe RH',
+    expediteur: 'Portail Ressources Humaines <notifications@rh-entreprlse.example>',
+    objet: 'Confirmation obligatoire : votre éligibilité au télétravail',
+    corps: 'Bonjour {prenom},\n\nLes conditions de télétravail ont été mises à jour pour le prochain trimestre. Votre dossier apparaît comme incomplet et doit être confirmé avant demain 10h pour éviter une suspension temporaire de vos jours à distance.\n\nCette action concerne l\'ensemble des salariés éligibles et doit être réalisée personnellement.\n\n{lien:Consulter et confirmer mon dossier}\n\nL\'équipe Ressources Humaines',
   },
 ];
 
 async function seedModeles() {
   for (const m of modeles) {
-    const existe = await prisma.modeleEmail.findFirst({ where: { nom: m.nom } });
-    if (!existe) await prisma.modeleEmail.create({ data: m });
+    const { ancienNom, ...donnees } = m;
+    const noms = ancienNom ? [donnees.nom, ancienNom] : [donnees.nom];
+    const existe = await prisma.modeleEmail.findFirst({ where: { nom: { in: noms } } });
+    if (existe) {
+      await prisma.modeleEmail.update({ where: { id: existe.id }, data: donnees });
+    } else {
+      await prisma.modeleEmail.create({ data: donnees });
+    }
   }
 }
 

@@ -29,6 +29,22 @@ exports.list = handle(async (req) =>
   service.listCampaigns(entrepriseIdOf(req)),
 );
 
+
+// ---- US24 ----
+function idDe(req) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Identifiant de campagne invalide.');
+  return id;
+}
+
+exports.apercuLancement = handle((req) => service.apercuLancement(idDe(req), entrepriseIdOf(req)));
+
+exports.lancer = handle(async (req) => {
+  const resultat = await service.lancerCampagne(idDe(req), entrepriseIdOf(req));
+  await journaliser(req.user.id, 'CAMPAGNE_LANCEE');
+  return resultat;
+});
+
 function parseId(req) {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
