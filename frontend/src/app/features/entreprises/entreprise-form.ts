@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EntrepriseService, CreerEntrepriseResponse } from './entreprise.service';
 
 @Component({
   selector: 'app-entreprise-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './entreprise-form.html',
   styleUrl: './entreprise-form.css',
 })
