@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth';
 import { Entreprise, EntrepriseService } from './entreprise.service';
 
 function buildPages(page: number, total: number): (number | '…')[] {
@@ -21,6 +22,8 @@ function buildPages(page: number, total: number): (number | '…')[] {
 })
 export class EntrepriseList implements OnInit {
   private service = inject(EntrepriseService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
   entreprises = signal<Entreprise[]>([]);
   page = signal(1);
@@ -54,6 +57,11 @@ export class EntrepriseList implements OnInit {
         this.erreur.set(e.error?.message ?? messages[e.status] ?? 'Impossible de charger les entreprises.');
       },
     });
+  }
+
+  deconnecter() {
+    this.auth.logout();
+    this.router.navigate(['/login'], { replaceUrl: true });
   }
 
   aller(p: number | string) { if (typeof p === 'number') this.charger(p); }
