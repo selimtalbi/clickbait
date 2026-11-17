@@ -9,6 +9,7 @@
       <span class="metric"><span class="ms">domain</span><b>{{ total() }}</b> {{ total() > 1 ? 'entreprises' : 'entreprise' }}</span>
     }
     <a class="btn-add" routerLink="/admin/entreprises/nouvelle"><span class="ms">add_business</span>Nouvelle entreprise</a>
+    <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
   </div>
 </header>
 

@@ -46,6 +46,7 @@ export const routes: Routes = [
       { path: 'campagnes/:id/resultats', component: Resultats },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
+      { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },
     ],
   },
   {
