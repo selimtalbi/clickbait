@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 export class Login {
   error = 'Invalid Credentials';
   invalide = false
+  voirMdp = false;
   constructor(private authService : AuthService,private cdr : ChangeDetectorRef){}
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -23,6 +24,9 @@ export class Login {
     password:['',[Validators.required]]
   });
 
+  basculerMdp() {
+  this.voirMdp = !this.voirMdp;
+  }
   onSubmit(){
     if (this.loginForm.valid){
       const email = this.loginForm.value.email!;

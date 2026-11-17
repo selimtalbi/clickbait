@@ -1,0 +1,32 @@
+<section class="carte" aria-label="Mon profil">
+  @if (chargement()) { <p class="etat">Chargement…</p> }
+  @if (erreur()) { <p class="etat etat--err" role="alert">{{ erreur() }}</p> }
+
+  @if (user(); as u) {
+    <div class="identite">
+      <img class="avatar" src="avatar.png" alt="Photo de profil" />
+      <h1>{{ u.prenom }} {{ u.nom }}</h1>
+      <span class="role">{{ libelleRole() }}</span>
+    </div>
+
+    <dl class="infos">
+      <div class="ligne"><dt>Prénom</dt><dd>{{ u.prenom }}</dd></div>
+      <div class="ligne"><dt>Nom</dt><dd>{{ u.nom }}</dd></div>
+      <div class="ligne"><dt>Adresse e-mail</dt><dd>{{ u.email }}</dd></div>
+    </dl>
+
+    <a class="action" routerLink="mot-de-passe">
+      <span class="action__icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="11" width="16" height="10" rx="3" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      </span>
+      <span class="action__texte">
+        <strong>Changer mon mot de passe</strong>
+        <small>Mettez à jour votre mot de passe</small>
+      </span>
+      <span class="action__fleche" aria-hidden="true">→</span>
+    </a>
+  }
+</section>

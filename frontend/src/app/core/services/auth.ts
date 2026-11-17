@@ -37,7 +37,11 @@ export class AuthService {
         return null;
         }
     }
-
+    profil() {
+    return this.http.get<{ id: number; prenom: string; nom: string; email: string; role: string; mdpTemporaire: boolean }>(
+        `${this.url}/me`
+    );
+    }
     getRole() {
         return this.getCurrentUser()?.role ?? null;
     }
@@ -48,6 +52,9 @@ export class AuthService {
     hasRole(...roles: string[]) {
         const role = this.getRole();
         return role !== null && roles.includes(role);
+    }
+    changerMotDePasse(data: { ancienMotDePasse: string; nouveauMotDePasse: string; confirmation: string }) {
+    return this.http.put<{ message: string }>(`${this.url}/mot-de-passe`, data);
     }
     homeFor(role: string): string {
     return ({ 

@@ -177,7 +177,7 @@ label {
   width: 100%;
   height: 52px;
 
-  padding: 0 16px 0 46px;
+  padding: 0 76px 0 46px;
 
   color: var(--text);
 
@@ -206,7 +206,38 @@ label {
 .field:focus-within > .i {
   stroke: var(--accent);
 }
+/* Show / Hide */
+.oeil {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
 
+  padding: 6px 12px;
+
+  border: 0;
+  border-radius: 10px;
+
+  background: transparent;
+  color: var(--text-soft);
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background .15s, color .15s;
+}
+
+.oeil:hover {
+  background: rgba(24, 54, 66, .07);
+  color: var(--text);
+}
+
+.oeil:focus-visible {
+  outline: 2px solid var(--accent);
+}
 
 .row {
   display: flex;

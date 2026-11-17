@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes, Route } from '@angular/router';
 import { Login } from './features/auth/pages/login/login';
 import { Home } from './features/home/home/home';
 import { roleGuard } from './core/guards/role-guard';
@@ -9,6 +9,23 @@ import { EmployeeDashboard } from './features/employee/employee-dashboard';
 import { Modeles } from './features/manager/modeles/modeles';
 import { Resultats } from './features/manager/campagnes/resultats/resultats';
 import { Campagnes } from './features/manager/campagnes/campagnes';
+
+// Route partagée : Profil + changement de mot de passe (US02, US03).
+// Réutilisée dans les deux layouts, qui fournissent déjà le menu et le guard de rôle.
+const profilRoute: Route = {
+  path: 'profile',
+  children: [
+    {
+      path: '',
+      loadComponent: () => import('./shared/pages/profile/profile').then(m => m.ProfilComponent),
+    },
+    {
+      path: 'mot-de-passe',
+      loadComponent: () =>
+        import('./shared/pages/changer-mot-de-passe/changer-mot-de-passe').then(m => m.ChangerMotDePasseComponent),
+    },
+  ],
+};
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
@@ -41,6 +58,7 @@ export const routes: Routes = [
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
       { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },
+      profilRoute, // /manager/profile et /manager/profile/mot-de-passe
     ],
   },
   {
@@ -54,6 +72,7 @@ export const routes: Routes = [
       { path: 'formations/:id/quiz', loadComponent: () => import('./features/formation/quiz/quiz').then(m => m.Quiz) },
       { path: 'resultats', loadComponent: () => import('./features/formation/mes-resultats/mes-resultats').then(m => m.MesResultats) },
       { path: 'resultats/:id', loadComponent: () => import('./features/formation/quiz-result/quiz-result').then(m => m.QuizResult) },
+      profilRoute, // /employe/profile et /employe/profile/mot-de-passe
     ],
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },

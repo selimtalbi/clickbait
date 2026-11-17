@@ -34,7 +34,17 @@ import { AuthService } from '../../../core/services/auth';
           <span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span>
           <span class="label">Mes simulations</span>
         </span>
-
+      <a class="item plain" routerLink="/employe/profile" routerLinkActive="on">
+        <span class="ic">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="8" r="4"/>
+            <path d="M3 21c0-3.5 3-6 7-6"/>
+            <circle cx="18" cy="18" r="2"/>
+            <path d="M18 13.5v1.2M18 21.3v1.2M13.5 18h1.2M21.3 18h1.2M14.8 14.8l.9.9M20.3 20.3l.9.9M21.2 14.8l-.9.9M15.7 20.3l-.9.9"/>
+          </svg>
+        </span>
+        <span class="label">Mon compte</span>
+      </a>
         <div class="spacer"></div>
 
         <span class="item user" title="Mon profil (bientôt)">

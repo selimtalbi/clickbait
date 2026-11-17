@@ -30,6 +30,7 @@ export class ManagerLayout {
     { label: 'Formations', icon: 'school' },
     { label: 'Activité', icon: 'pulse_alert' },
     { label: 'Rapports', icon: 'bar_chart' },
+    { label: 'Profile', icon: 'manage_accounts' ,route: '/manager/profile'},
   ];
 
   logout() {

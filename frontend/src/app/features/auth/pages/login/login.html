@@ -49,21 +49,27 @@
         </div>
       </div>
 
-      <div class="group">
-        <label for="password">Password</label>
+    <div class="group">
+  <label for="password">Password</label>
 
-        <div class="field">
-          <svg class="i">
-            <use href="#i-lock"></use>
-          </svg>
+    <div class="field">
+      <svg class="i">
+        <use href="#i-lock"></use>
+      </svg>
 
-          <input
-            id="password"
-            type="password"
-            formControlName="password"
-            placeholder="Enter your password">
-        </div>
-      </div>
+      <input
+        id="password"
+        [type]="voirMdp ? 'text' : 'password'"
+        formControlName="password"
+        autocomplete="current-password"
+        placeholder="Enter your password">
+
+      <button type="button" class="oeil" (click)="basculerMdp()"
+              [attr.aria-pressed]="voirMdp">
+        {{ voirMdp ? 'Masquer' : 'Afficher' }}
+      </button>
+    </div>
+  </div>
 
       <button [disabled]="loginForm.invalid" class="btn" type="submit">
         Sign in
