@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const prisma = require('../../lib/prisma');
 const HttpError = require('../../utils/httpError');
+const { envoyer } = require('../../utils/mailer');
 
 // US22 : crée une campagne en BROUILLON + une ligne d'envoi par employé ciblé.
 // Rien n'est envoyé ici (c'est US24). Le statut vaut BROUILLON par défaut (schema.prisma).
@@ -69,7 +70,7 @@ async function listCampaigns(entrepriseId) {
       creeLe: true,
       dateLancement: true,
       modeleEmail: { select: { nom: true } },
-      _count: { select: { envois: true } },
+      _count: { select: { envois: { where: { utilisateur: { actif: true } } } } },
     },
   }).then((campagnes) => campagnes.map((campagne) => ({
     id: campagne.id,
@@ -80,6 +81,88 @@ async function listCampaigns(entrepriseId) {
     modeleNom: campagne.modeleEmail.nom,
     nombreCibles: campagne._count.envois,
   })));
+}
+
+// ---- US24 : lancer une campagne ----
+
+// Adresse du site Angular : sert à fabriquer le lien de suivi de chaque employé.
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:4200';
+
+// Seuls les employés actifs reçoivent l'email.
+const envoisActifs = { utilisateur: { actif: true } };
+
+// Remplace les « trous » du modèle par les vraies valeurs.
+// Remplace {prenom} normalement, et transforme {lien} ou {lien:Texte affiché}
+// en vrai lien HTML : le texte visible est différent de l'adresse réelle (technique de phishing classique).
+function remplirHtml(texte, prenom, lien) {
+  let corps = texte.replaceAll('{prenom}', prenom);
+  corps = corps.replace(/\{lien(?::([^}]+))?\}/g, (_match, texteLien) => {
+    const affiche = (texteLien || 'Cliquez ici').trim();
+    return `<a href="${lien}" style="color:#003441;font-weight:700;">${affiche}</a>`;
+  });
+  corps = corps.replace(/\n/g, '<br>');
+  return `<!DOCTYPE html><html><body style="font-family:sans-serif;font-size:15px;color:#1a1a1a;">${corps}</body></html>`;
+}
+
+// Critère 1 : donne le nombre exact de destinataires, pour la fenêtre de confirmation.
+async function apercuLancement(campagneId, entrepriseId) {
+  const campagne = await prisma.campagne.findFirst({
+    where: { id: campagneId, entrepriseId },
+    select: { id: true, nom: true, statut: true, _count: { select: { envois: { where: envoisActifs } } } },
+  });
+  if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+  return { id: campagne.id, nom: campagne.nom, statut: campagne.statut, nombreDestinataires: campagne._count.envois };
+}
+
+// Critères 2 à 5 : envoie un email par employé, passe la campagne à EN_COURS, note les erreurs.
+async function lancerCampagne(campagneId, entrepriseId) {
+  const campagne = await prisma.campagne.findFirst({
+    where: { id: campagneId, entrepriseId }, // jamais la campagne d'une autre entreprise
+    select: {
+      id: true,
+      nom: true,
+      modeleEmail: { select: { expediteur: true, objet: true, corps: true } },
+      envois: {
+        where: envoisActifs,
+        select: { id: true, lienUnique: true, utilisateur: { select: { prenom: true, email: true } } },
+      },
+    },
+  });
+  if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+  if (campagne.envois.length === 0) throw new HttpError(400, "Cette campagne n'a aucun destinataire.");
+
+  // Critère 4 : « passe à EN_COURS seulement si c'est encore BROUILLON », en une seule opération.
+  // Si deux clics arrivent en même temps, un seul réussit (count = 1), l'autre reçoit 0.
+  const verrou = await prisma.campagne.updateMany({
+    where: { id: campagne.id, entrepriseId, statut: 'BROUILLON' },
+    data: { statut: 'EN_COURS', dateLancement: new Date() },
+  });
+  if (verrou.count === 0) throw new HttpError(409, 'Cette campagne a déjà été lancée.');
+
+  const modele = campagne.modeleEmail;
+  let envoyes = 0;
+  let echecs = 0;
+
+  // Critère 2 : un email par employé, avec son lien unique.
+  for (const envoi of campagne.envois) {
+    const lien = `${FRONTEND_URL}/verification/${envoi.lienUnique}`;
+    try {
+      await envoyer({
+        from: modele.expediteur,
+        to: envoi.utilisateur.email,
+        subject: modele.objet,
+        html: remplirHtml(modele.corps, envoi.utilisateur.prenom, lien),
+      });
+      await prisma.envoi.update({ where: { id: envoi.id }, data: { dateEnvoi: new Date(), erreurEnvoi: null } });
+      envoyes++;
+    } catch (err) {
+      // Critère 5 : on garde l'erreur et on continue avec les autres employés.
+      await prisma.envoi.update({ where: { id: envoi.id }, data: { erreurEnvoi: String(err.message).slice(0, 500) } });
+      echecs++;
+    }
+  }
+
+  return { id: campagne.id, nom: campagne.nom, statut: 'EN_COURS', envoyes, echecs };
 }
 
 function erreur(status, message) {
@@ -151,4 +234,4 @@ async function clics(campagneId, entrepriseId, tri, ordre) {
   return lignes;
 }
 
-module.exports = { createCampaign, listCampaigns, statistiques, clics };
+module.exports = { createCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };

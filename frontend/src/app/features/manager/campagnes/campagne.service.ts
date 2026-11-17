@@ -25,6 +25,24 @@ export interface CampagneListee {
   nombreCibles: number;
 }
 
+
+// US24 : réponse de GET /campagnes/:id/lancement
+export interface ApercuLancement {
+  id: number;
+  nom: string;
+  statut: string;
+  nombreDestinataires: number;
+}
+
+// US24 : réponse de POST /campagnes/:id/lancer
+export interface ResultatLancement {
+  id: number;
+  nom: string;
+  statut: string; // 'EN_COURS'
+  envoyes: number;
+  echecs: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CampagneService {
   private http = inject(HttpClient);
@@ -36,5 +54,15 @@ export class CampagneService {
 
   lister() {
     return this.http.get<CampagneListee[]>(this.api);
+  }
+  
+  // US24 : combien d'employés vont recevoir l'email ?
+  apercuLancement(id: number) {
+    return this.http.get<ApercuLancement>(`${this.api}/${id}/lancement`);
+  }
+
+  // US24 : envoie les emails et passe la campagne à EN_COURS
+  lancer(id: number) {
+    return this.http.post<ResultatLancement>(`${this.api}/${id}/lancer`, {});
   }
 }
