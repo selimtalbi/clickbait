@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 
@@ -15,6 +15,7 @@ interface RailItem {
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './manager-layout.html',
   styleUrl: './manager-layout.css',
+  host: { '(document:keydown.escape)': 'fermer()' },
 })
 export class ManagerLayout {
   private auth = inject(AuthService);
@@ -32,6 +33,22 @@ export class ManagerLayout {
     { label: 'Rapports', icon: 'bar_chart' },
     { label: 'Profile', icon: 'manage_accounts' ,route: '/manager/profile'},
   ];
+
+  // Mobile et tablette : la barre latérale devient un tiroir ouvert par le bouton ☰
+  ouvert = signal(false);
+
+  basculer() {
+    this.ouvert.update((v) => !v);
+  }
+
+  fermer() {
+    this.ouvert.set(false);
+  }
+
+  // un clic sur un lien ou sur « Se déconnecter » referme le tiroir
+  surClic(event: Event) {
+    if ((event.target as HTMLElement).closest('a, button')) this.fermer();
+  }
 
   logout() {
     this.auth.logout();

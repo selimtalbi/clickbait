@@ -47,3 +47,8 @@ h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1; font-weight: 800; }
 .btn-lancer:hover:not(:disabled) { background: var(--cb-primary-container); }
 .modal-actions button:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 720px) { .actions { flex-direction: column; } .actions .lancer { width: 100%; } }
+
+/* Mobile : les boutons pleine largeur ne dépassent plus de la carte (padding inclus dans la largeur) */
+@media (max-width: 720px) { .actions .lancer, .actions .results { box-sizing: border-box; } }
+/* Mobile : la fenêtre « Lancer la campagne » tient dans l'écran (le padding est compté dans la largeur) */
+@media (max-width: 560px) { .modal { box-sizing: border-box; padding: 28px 22px; } }

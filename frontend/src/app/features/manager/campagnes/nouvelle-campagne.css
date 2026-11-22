@@ -332,3 +332,8 @@ h1 {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Tablette tactile en paysage : le récapitulatif collant reste sous la barre du haut */
+@media (min-width: 1024px) and (hover: none) and (pointer: coarse) {
+  .recap { top: 4.5rem; }
+}
