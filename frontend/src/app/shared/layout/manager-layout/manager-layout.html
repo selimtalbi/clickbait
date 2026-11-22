@@ -4,7 +4,21 @@
   <span class="blob blob-3"></span>
 </div>
 
-<aside class="rail">
+<header class="topbar">
+  <button
+    type="button"
+    class="menu-btn"
+    [attr.aria-label]="ouvert() ? 'Fermer le menu' : 'Ouvrir le menu'"
+    [attr.aria-expanded]="ouvert()"
+    (click)="basculer()"
+  >
+    <span class="material-symbols-outlined">{{ ouvert() ? 'close' : 'menu' }}</span>
+  </button>
+  <img class="topbar-logo" src="favicon-180.png" alt="" />
+  <span class="topbar-title">ClickBait</span>
+</header>
+
+<aside class="rail" [class.ouvert]="ouvert()" (click)="surClic($event)">
   <div>
     <div class="brand">
       <img class="brand-logo" src="favicon-180.png" alt="ClickBait" />
@@ -51,7 +65,7 @@
   </div>
 </aside>
 
-<div class="scrim"></div>
+<div class="scrim" (click)="fermer()"></div>
 
 <div class="content">
   <main><router-outlet /></main>

@@ -85,3 +85,15 @@ dd { margin: 0; color: var(--encre); font-weight: 600; word-break: break-word; }
 @media (prefers-reduced-motion: reduce) { .carte, * { animation: none !important; transition: none !important; } }
 .etat { margin: 0; text-align: center; color: var(--gris); }
 .etat--err { color: var(--corail-fonce); }
+
+/* Mobile, tablette et écrans tactiles : il n'y a plus de barre latérale à gauche,
+   on annule le décalage ci-dessus pour que la carte reste centrée dans l'écran. */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  :host {
+    margin-left: 0;
+    width: auto;
+  }
+}
+
+/* Même police que le reste de l'application, quel que soit l'espace (Manager ou Employé). */
+:host { font-family: var(--cb-font-body); }
