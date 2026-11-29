@@ -64,6 +64,7 @@ export const routes: Routes = [
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
       { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },
+      { path: 'managers', loadComponent: () => import('./features/manager/managers/managers').then(m => m.Managers) }, 
       profilRoute, // /manager/profile et /manager/profile/mot-de-passe
     ],
   },

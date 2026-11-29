@@ -11,5 +11,6 @@ router.use('/departements', auth, requireRole('MANAGER'), require('./departement
 router.use('/campagnes', auth, requireRole('MANAGER'), require('./campagnes'));
 router.use('/verification', require('./verification')); // US25 : route publique
 router.use('/employes', auth, requireRole('MANAGER'), require('./employes'));
+router.use('/managers', auth, requireRole('MANAGER'), require('./managers'));
 
 module.exports = router;
