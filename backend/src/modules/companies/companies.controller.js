@@ -1,4 +1,5 @@
 const service = require('./companies.service');
+const { journaliser } = require('../../utils/journal');
 
 exports.create = async (req, res) => {
   try {
@@ -9,6 +10,7 @@ exports.create = async (req, res) => {
       prenomManager: req.body?.prenomManager,
       nomManager: req.body?.nomManager,
     });
+    await journaliser(req.user.id, 'ENTREPRISE_CREEE');
     return res.status(201).json(resultat);
   } catch (err) {
     if (err instanceof service.ValidationError) {

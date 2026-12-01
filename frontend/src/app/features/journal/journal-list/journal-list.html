@@ -1,0 +1,71 @@
+<header class="head">
+  <div class="intro">
+    <span class="badge"><i class="dot"></i>Plateforme • Sécurité</span>
+    <h1>Journal d'activité</h1>
+    <p>Retrouvez les connexions et les actions sensibles effectuées sur la plateforme.</p>
+  </div>
+  <div class="actions">
+    @if (!chargement() && !erreur()) {
+      <span class="metric"><span class="ms">history</span><b>{{ total() }}</b> {{ total() > 1 ? 'événements' : 'événement' }}</span>
+    }
+    <a class="btn-add" routerLink="/admin/entreprises"><span class="ms">domain</span>Entreprises</a>
+    <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
+  </div>
+</header>
+
+@if (chargement()) {
+  <div class="list" aria-busy="true" aria-live="polite">
+    @for (i of [1, 2, 3, 4]; track i) { <div class="row skeleton"></div> }
+  </div>
+} @else if (erreur()) {
+  <div class="pod pod-coral" role="alert">
+    <span class="ms">error</span><span>{{ erreur() }}</span>
+    <button type="button" class="btn-ghost" (click)="charger(page())">Réessayer</button>
+  </div>
+} @else if (logs().length === 0) {
+  <div class="empty">
+    <span class="ms">history</span>
+    <h2>Aucun événement pour le moment</h2>
+    <p>Les connexions et actions apparaîtront ici.</p>
+  </div>
+} @else {
+  <ul class="list">
+    @for (l of logs(); track l.id; let i = $index) {
+      <li class="row">
+        <div class="id">
+          <span [class]="'avatar c' + (i % 4)">{{ initiale(l.email) }}</span>
+          <div class="who">
+            <strong>{{ l.email ?? 'Utilisateur inconnu' }}</strong>
+            @if (l.role) { <span class="sector">{{ l.role }}</span> }
+          </div>
+        </div>
+        <div class="cell">
+          <span class="label">Action</span>
+          <span class="act" [class]="'act ' + info(l.action).ton">
+            <span class="ms">{{ info(l.action).icon }}</span>{{ info(l.action).label }}
+          </span>
+        </div>
+        <div class="cell">
+          <span class="label">Date</span>
+          <span class="val">{{ jour(l.date) }}</span>
+        </div>
+        <div class="cell">
+          <span class="label">Heure</span>
+          <span class="val">{{ heure(l.date) }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <nav class="pager" aria-label="Pagination">
+    <p>Affichage de <b>{{ logs().length }}</b> sur <b>{{ total() }}</b> • Page {{ page() }} sur {{ totalPages() }}</p>
+    <div class="pg">
+      <button type="button" class="pg-nav" [disabled]="page() <= 1" (click)="charger(page() - 1)"><span class="ms">arrow_back</span>Précédent</button>
+      @for (p of pages(); track $index) {
+        @if (p === '…') { <span class="gap">…</span> }
+        @else { <button type="button" class="pg-num" [class.on]="p === page()" [attr.aria-current]="p === page() ? 'page' : null" (click)="aller(p)">{{ p }}</button> }
+      }
+      <button type="button" class="pg-nav" [disabled]="page() >= totalPages()" (click)="charger(page() + 1)">Suivant<span class="ms">arrow_forward</span></button>
+    </div>
+  </nav>
+}
