@@ -36,6 +36,7 @@ h1{font-size:2.25rem;font-weight:800;margin-top:.75rem}
 .btn-ghost{margin-left:auto;padding:.4rem 1rem;border:2px solid rgba(15,76,92,.2);border-radius:9999px;background:transparent;color:var(--teal);font:700 .8125rem 'Plus Jakarta Sans';cursor:pointer}
 .empty{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:3rem 1.5rem;text-align:center;background:#fff;border-radius:2rem}
 .empty .ms{font-size:2.5rem;color:var(--coral)}.empty p{margin:0 0 .5rem;color:var(--var)}
+a.btn-out { text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
 
 .pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding:0 .5rem}
 .pager p{margin:0;font-size:.875rem;color:var(--var)}.pager b{color:var(--primary)}
@@ -46,6 +47,7 @@ h1{font-size:2.25rem;font-weight:800;margin-top:.75rem}
 .pg-num:hover{background:var(--mid)}.pg-num.on{background:var(--teal);color:#fff}
 .gap{padding:0 .25rem;color:var(--out)}
 :is(a,button):focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a.btn-out { text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
 
 @keyframes pulse{50%{opacity:.35}}@keyframes shimmer{to{background-position:-200% 0}}
 @media (max-width:900px){.row{grid-template-columns:1fr 1fr;padding:1.25rem}.id{grid-column:1/-1}.pager{justify-content:center}}
