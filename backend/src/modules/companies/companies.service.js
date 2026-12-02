@@ -105,4 +105,32 @@ async function listCompanies({ page }) {
   };
 }
 
-module.exports = { createCompany, listCompanies, ValidationError };
+const SELECT_ENTREPRISE = { id: true, nom: true, secteur: true, statut: true, dateCreation: true };
+
+async function getCompany(id) {
+  const entreprise = await prisma.entreprise.findUnique({ where: { id }, select: SELECT_ENTREPRISE });
+  if (!entreprise) throw new ValidationError(404, 'Entreprise introuvable.');
+  return entreprise;
+}
+
+async function updateCompany(id, { nom, secteur }) {
+  const nomNet = (nom || '').trim();
+  const secteurNet = (secteur || '').trim();
+
+  if (!nomNet) throw new ValidationError(400, "Le nom de l'entreprise est obligatoire.");
+  if (nomNet.length > 150) throw new ValidationError(400, 'Le nom est trop long (150 caractères maximum).');
+
+  try {
+    return await prisma.entreprise.update({
+      where: { id },
+      data: { nom: nomNet, secteur: secteurNet || null },
+      select: SELECT_ENTREPRISE,
+    });
+  } catch (err) {
+    if (err.code === 'P2002') throw new ValidationError(409, "Ce nom d'entreprise existe déjà.");
+    if (err.code === 'P2025') throw new ValidationError(404, 'Entreprise introuvable.');
+    throw err;
+  }
+}
+
+module.exports = { createCompany, listCompanies, getCompany, updateCompany, ValidationError };

@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EntrepriseService, CreerEntrepriseResponse } from './entreprise.service';
 
@@ -10,9 +10,15 @@ import { EntrepriseService, CreerEntrepriseResponse } from './entreprise.service
   templateUrl: './entreprise-form.html',
   styleUrl: './entreprise-form.css',
 })
-export class EntrepriseForm {
+export class EntrepriseForm implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(EntrepriseService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  // US06 : /admin/entreprises/:id/modifier => mode édition
+  id = Number(this.route.snapshot.paramMap.get('id')) || null;
+  edition = this.id !== null;
 
   secteurs = ['Finance', 'Santé', 'Industrie', 'Commerce', 'Éducation', 'Technologie', 'Services'];
 
@@ -32,6 +38,25 @@ export class EntrepriseForm {
   get f() { return this.form.controls; }
   invalide(c: AbstractControl) { return c.invalid && c.touched; }
 
+  ngOnInit() {
+    if (!this.edition) return;
+    // En édition, les champs du manager ne sont pas utilisés
+    this.f.emailManager.clearValidators();
+    this.f.emailManager.updateValueAndValidity();
+
+    this.chargement.set(true);
+    this.service.obtenir(this.id!).subscribe({
+      next: (e) => {
+        this.form.patchValue({ nom: e.nom, secteur: e.secteur ?? '' });
+        this.chargement.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.chargement.set(false);
+        this.erreur.set(e.error?.message ?? 'Impossible de charger cette entreprise.');
+      },
+    });
+  }
+
   choisirSecteur(s: string) {
     this.f.secteur.setValue(this.f.secteur.value === s ? '' : s);
   }
@@ -42,6 +67,14 @@ export class EntrepriseForm {
     this.chargement.set(true);
     this.erreur.set('');
 
+    if (this.edition) {
+      this.service.modifier(this.id!, { nom: v.nom.trim(), secteur: v.secteur.trim() }).subscribe({
+        next: () => this.router.navigate(['/admin/entreprises']),
+        error: (e: HttpErrorResponse) => this.gererErreur(e, "Seul un administrateur peut modifier une entreprise."),
+      });
+      return;
+    }
+
     this.service.creer({
       nom: v.nom.trim(),
       secteur: v.secteur.trim() || undefined,
@@ -50,16 +83,18 @@ export class EntrepriseForm {
       nomManager: v.nomManager.trim() || undefined,
     }).subscribe({
       next: (res) => { this.resultat.set(res); this.form.reset(); this.chargement.set(false); },
-      error: (e: HttpErrorResponse) => {
-        this.chargement.set(false);
-        const messages: Record<number, string> = {
-          0: 'Le serveur est injoignable. Vérifiez que Docker est lancé.',
-          401: 'Votre session a expiré. Reconnectez-vous.',
-          403: 'Seul un administrateur peut créer une entreprise.',
-        };
-        this.erreur.set(e.error?.message ?? messages[e.status] ?? 'Une erreur est survenue.');
-      },
+      error: (e: HttpErrorResponse) => this.gererErreur(e, 'Seul un administrateur peut créer une entreprise.'),
     });
+  }
+
+  private gererErreur(e: HttpErrorResponse, message403: string) {
+    this.chargement.set(false);
+    const messages: Record<number, string> = {
+      0: 'Le serveur est injoignable. Vérifiez que Docker est lancé.',
+      401: 'Votre session a expiré. Reconnectez-vous.',
+      403: message403,
+    };
+    this.erreur.set(e.error?.message ?? messages[e.status] ?? 'Une erreur est survenue.');
   }
 
   async copier() {
