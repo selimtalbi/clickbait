@@ -53,6 +53,7 @@
           <span class="label">Créée le</span>
           <span class="val">{{ formatDate(e.dateCreation) }}</span>
         </div>
+        <a class="edit" [routerLink]="['/admin/entreprises', e.id, 'modifier']" [attr.aria-label]="'Modifier ' + e.nom"><span class="ms">edit</span></a>
       </li>
     }
   </ul>

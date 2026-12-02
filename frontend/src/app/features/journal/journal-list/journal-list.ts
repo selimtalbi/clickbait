@@ -15,6 +15,7 @@ const ACTIONS: Record<string, { label: string; icon: string; ton: Ton }> = {
   DEPARTEMENT_CREE: { label: 'Département créé', icon: 'account_tree', ton: 'info' },
   DEPARTEMENT_AFFECTATION: { label: 'Affectation département', icon: 'group_add', ton: 'info' },
   ENTREPRISE_CREEE: { label: 'Entreprise créée', icon: 'add_business', ton: 'info' },
+    ENTREPRISE_MODIFIEE: { label: 'Entreprise modifiée', icon: 'edit', ton: 'info' },
 };
 
 function buildPages(page: number, total: number): (number | '…')[] {
