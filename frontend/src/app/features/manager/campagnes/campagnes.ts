@@ -31,6 +31,15 @@ export class Campagnes implements OnInit {
   erreurSuppression = signal('');
   succesSuppression = signal('');
 
+  // US28 : programmation et annulation d'une programmation.
+  aProgrammer = signal<CampagneListee | null>(null);
+  aAnnulerProgrammation = signal<CampagneListee | null>(null);
+  dateProgrammation = signal('');
+  minimumProgrammation = signal('');
+  programmation = signal(false);
+  erreurProgrammation = signal('');
+  succesProgrammation = signal('');
+
   ngOnInit() {
     this.charger();
   }
@@ -108,6 +117,79 @@ export class Campagnes implements OnInit {
         this.suppression.set(false);
       },
     });
+  }
+
+  demanderProgrammation(campagne: CampagneListee) {
+    this.aProgrammer.set(campagne);
+    this.dateProgrammation.set('');
+    this.minimumProgrammation.set(this.enDateLocale(new Date()));
+    this.erreurProgrammation.set('');
+    this.succesProgrammation.set('');
+  }
+
+  fermerProgrammation() {
+    if (!this.programmation()) this.aProgrammer.set(null);
+  }
+
+  changerDateProgrammation(event: Event) {
+    this.dateProgrammation.set((event.target as HTMLInputElement).value);
+  }
+
+  confirmerProgrammation() {
+    const campagne = this.aProgrammer();
+    const valeur = this.dateProgrammation();
+    const date = new Date(valeur);
+    if (!campagne || this.programmation()) return;
+    if (!valeur || Number.isNaN(date.getTime()) || date <= new Date()) {
+      this.erreurProgrammation.set("La date doit être postérieure à l'heure actuelle.");
+      return;
+    }
+
+    this.programmation.set(true);
+    this.erreurProgrammation.set('');
+    this.service.programmer(campagne.id, date.toISOString()).subscribe({
+      next: () => {
+        this.aProgrammer.set(null);
+        this.programmation.set(false);
+        this.succesProgrammation.set(`Campagne « ${campagne.nom} » programmée.`);
+        this.charger();
+      },
+      error: (err) => {
+        this.erreurProgrammation.set(err.error?.message ?? 'La programmation a échoué. Réessayez.');
+        this.programmation.set(false);
+      },
+    });
+  }
+
+  demanderAnnulationProgrammation(campagne: CampagneListee) {
+    this.aAnnulerProgrammation.set(campagne);
+    this.erreurProgrammation.set('');
+  }
+
+  fermerAnnulationProgrammation() {
+    if (!this.programmation()) this.aAnnulerProgrammation.set(null);
+  }
+
+  confirmerAnnulationProgrammation() {
+    const campagne = this.aAnnulerProgrammation();
+    if (!campagne || this.programmation()) return;
+    this.programmation.set(true);
+    this.service.annulerProgrammation(campagne.id).subscribe({
+      next: () => {
+        this.aAnnulerProgrammation.set(null);
+        this.programmation.set(false);
+        this.succesProgrammation.set(`Programmation de « ${campagne.nom} » annulée.`);
+        this.charger();
+      },
+      error: (err) => {
+        this.erreurProgrammation.set(err.error?.message ?? "L'annulation a échoué. Réessayez.");
+        this.programmation.set(false);
+      },
+    });
+  }
+
+  private enDateLocale(date: Date) {
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
   }
 
   // Clic sur « Lancer » dans la fenêtre : l'envoi part pour de bon.
