@@ -25,6 +25,12 @@ export class Campagnes implements OnInit {
   erreurLancement = signal('');
   resultat = signal<ResultatLancement | null>(null);
 
+  // US27 : suppression confirmée
+  aSupprimer = signal<CampagneListee | null>(null);
+  suppression = signal(false);
+  erreurSuppression = signal('');
+  succesSuppression = signal('');
+
   ngOnInit() {
     this.charger();
   }
@@ -64,6 +70,44 @@ export class Campagnes implements OnInit {
   annuler() {
     if (this.envoi()) return; // on ne ferme pas pendant l'envoi
     this.aLancer.set(null);
+  }
+
+  demanderSuppression(campagne: CampagneListee) {
+    this.aSupprimer.set(campagne);
+    this.erreurSuppression.set('');
+    this.succesSuppression.set('');
+  }
+
+  annulerSuppression() {
+    if (this.suppression()) return;
+    this.aSupprimer.set(null);
+  }
+
+  confirmerSuppression() {
+    const campagne = this.aSupprimer();
+    if (!campagne || this.suppression()) return;
+
+    this.suppression.set(true);
+    this.erreurSuppression.set('');
+    this.service.supprimer(campagne.id).subscribe({
+      next: () => {
+        this.aSupprimer.set(null);
+        this.suppression.set(false);
+        this.succesSuppression.set(`Campagne « ${campagne.nom} » supprimée.`);
+        this.charger(); // la carte et ses statistiques disparaissent de la liste
+      },
+      error: (err) => {
+        if (err.status === 404) {
+          this.aSupprimer.set(null);
+          this.suppression.set(false);
+          this.succesSuppression.set('La campagne a déjà été supprimée. La liste a été actualisée.');
+          this.charger();
+          return;
+        }
+        this.erreurSuppression.set(err.error?.message ?? 'La suppression a échoué. Réessayez.');
+        this.suppression.set(false);
+      },
+    });
   }
 
   // Clic sur « Lancer » dans la fenêtre : l'envoi part pour de bon.

@@ -46,6 +46,13 @@ exports.update = handle(async (req) => {
   return campagne;
 });
 
+// US27 : l'entreprise et l'identifiant viennent du jeton et de l'URL, jamais du corps.
+exports.remove = handle(async (req) => {
+  const resultat = await service.deleteCampaign(entrepriseIdOf(req), idDe(req));
+  await journaliser(req.user.id, 'CAMPAGNE_SUPPRIMEE');
+  return resultat;
+});
+
 exports.apercuLancement = handle((req) => service.apercuLancement(idDe(req), entrepriseIdOf(req)));
 
 exports.lancer = handle(async (req) => {

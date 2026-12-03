@@ -76,6 +76,11 @@ export class CampagneService {
   modifier(id: number, campagne: NouvelleCampagne) {
     return this.http.patch<CampagneCreee>(`${this.api}/${id}`, campagne);
   }
+
+  // US27 : les envois liés sont supprimés côté serveur avec la campagne.
+  supprimer(id: number) {
+    return this.http.delete<{ id: number }>(`${this.api}/${id}`);
+  }
   
   // US24 : combien d'employés vont recevoir l'email ?
   apercuLancement(id: number) {

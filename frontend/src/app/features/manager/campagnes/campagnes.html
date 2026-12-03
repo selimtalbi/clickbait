@@ -19,6 +19,10 @@
     </div>
   }
 
+  @if (succesSuppression()) {
+    <div class="message succes" role="status">{{ succesSuppression() }}</div>
+  }
+
   @if (erreur()) {
     <div class="message error" role="alert">
       {{ erreur() }} <button type="button" (click)="charger()">Réessayer</button>
@@ -68,6 +72,9 @@
               {{ campagne.statut === 'BROUILLON' ? 'Voir le détail' : 'Voir les résultats' }}
               <span class="material-symbols-outlined">arrow_forward</span>
             </a>
+            <button type="button" class="supprimer" (click)="demanderSuppression(campagne)">
+              <span class="material-symbols-outlined">delete</span> Supprimer
+            </button>
           </div>
         </article>
       }
@@ -109,6 +116,34 @@
             (click)="confirmerLancement()"
           >
             {{ envoi() ? 'Envoi en cours…' : 'Lancer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (aSupprimer(); as c) {
+    <div class="voile" (click)="annulerSuppression()">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titre-suppression"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="modal-icone danger"><span class="material-symbols-outlined">delete</span></span>
+        <h2 id="titre-suppression">Supprimer la campagne ?</h2>
+        <p class="modal-nom">« {{ c.nom }} »</p>
+        <p>La campagne et ses destinataires seront supprimés. Cette action est définitive.</p>
+
+        @if (erreurSuppression()) {
+          <p class="modal-erreur" role="alert">{{ erreurSuppression() }}</p>
+        }
+
+        <div class="modal-actions">
+          <button type="button" class="btn-annuler" [disabled]="suppression()" (click)="annulerSuppression()">Annuler</button>
+          <button type="button" class="btn-supprimer" [disabled]="suppression()" (click)="confirmerSuppression()">
+            {{ suppression() ? 'Suppression…' : 'Supprimer' }}
           </button>
         </div>
       </div>
