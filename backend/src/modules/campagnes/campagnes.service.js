@@ -149,6 +149,28 @@ async function updateCampaign(entrepriseId, id, saisie = {}) {
   return { id, nom: name, statut: existante.statut, modeleEmailId: modeleId, nombreCibles: cibles.length };
 }
 
+// ---- US27 : supprimer une campagne ----
+
+// Une campagne déjà en cours garde ses statistiques : elle ne peut plus être supprimée.
+// Les envois associés sont supprimés automatiquement par la relation Prisma (onDelete: Cascade).
+async function deleteCampaign(entrepriseId, id) {
+  // Une seule suppression conditionnelle : si le lancement arrive en même temps,
+  // la première des deux opérations qui verrouille la campagne gagne.
+  const suppression = await prisma.campagne.deleteMany({
+    where: { id, entrepriseId, statut: { not: 'EN_COURS' } },
+  });
+  if (suppression.count === 1) return { id };
+
+  // count = 0 : soit l'id n'est pas dans cette entreprise, soit il vient d'être lancé.
+  // On lit uniquement pour choisir la réponse, jamais pour autoriser la suppression.
+  const campagne = await prisma.campagne.findFirst({
+    where: { id, entrepriseId }, // jamais la campagne d'une autre entreprise
+    select: { statut: true },
+  });
+  if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+  throw new HttpError(409, 'Une campagne en cours ne peut pas être supprimée.');
+}
+
 // US23 : un manager ne voit que les campagnes de son entreprise.
 // L'id auto-incrémenté suit l'ordre de création, ce qui garde aussi la liste
 // cohérente pour les anciennes données créées avant l'ajout de creeLe.
@@ -334,4 +356,4 @@ async function clics(campagneId, entrepriseId, tri, ordre) {
   return lignes;
 }
 
-module.exports = { createCampaign, getCampaign, updateCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };
+module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };
