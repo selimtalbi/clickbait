@@ -22,6 +22,9 @@
   @if (succesSuppression()) {
     <div class="message succes" role="status">{{ succesSuppression() }}</div>
   }
+  @if (succesProgrammation()) {
+    <div class="message succes" role="status">{{ succesProgrammation() }}</div>
+  }
 
   @if (erreur()) {
     <div class="message error" role="alert">
@@ -52,11 +55,22 @@
               {{ campagne.nombreCibles }} employé{{ campagne.nombreCibles > 1 ? 's' : '' }} ciblé{{ campagne.nombreCibles > 1 ? 's' : '' }}
               · Créée le {{ campagne.creeLe | date: 'dd/MM/yyyy à HH:mm' }}
             </p>
+            @if (campagne.statut === 'PROGRAMMEE' && campagne.dateProgrammation) {
+              <p class="programmation-date"><span class="material-symbols-outlined">schedule</span> Programmée pour le {{ campagne.dateProgrammation | date: 'dd/MM/yyyy à HH:mm' }}</p>
+            }
           </div>
           <div class="actions">
             @if (campagne.statut === 'BROUILLON') {
               <button type="button" class="lancer" (click)="demanderLancement(campagne)">
                 <span class="material-symbols-outlined">send</span> Lancer
+              </button>
+              <button type="button" class="programmer" (click)="demanderProgrammation(campagne)">
+                <span class="material-symbols-outlined">schedule</span> Programmer
+              </button>
+            }
+            @if (campagne.statut === 'PROGRAMMEE') {
+              <button type="button" class="programmer" (click)="demanderAnnulationProgrammation(campagne)">
+                <span class="material-symbols-outlined">event_busy</span> Annuler la programmation
               </button>
             }
             @if (campagne.statut === 'BROUILLON' || campagne.statut === 'PROGRAMMEE') {
@@ -145,6 +159,39 @@
           <button type="button" class="btn-supprimer" [disabled]="suppression()" (click)="confirmerSuppression()">
             {{ suppression() ? 'Suppression…' : 'Supprimer' }}
           </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (aProgrammer(); as c) {
+    <div class="voile" (click)="fermerProgrammation()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titre-programmation" (click)="$event.stopPropagation()">
+        <span class="modal-icone"><span class="material-symbols-outlined">schedule</span></span>
+        <h2 id="titre-programmation">Programmer la campagne</h2>
+        <p class="modal-nom">« {{ c.nom }} »</p>
+        <label class="date-label" for="date-programmation">Date et heure d'envoi</label>
+        <input id="date-programmation" type="datetime-local" [value]="dateProgrammation()" [min]="minimumProgrammation()" [disabled]="programmation()" (input)="changerDateProgrammation($event)">
+        @if (erreurProgrammation()) { <p class="modal-erreur" role="alert">{{ erreurProgrammation() }}</p> }
+        <div class="modal-actions">
+          <button type="button" class="btn-annuler" [disabled]="programmation()" (click)="fermerProgrammation()">Annuler</button>
+          <button type="button" class="btn-lancer" [disabled]="programmation()" (click)="confirmerProgrammation()">{{ programmation() ? 'Programmation…' : 'Programmer' }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (aAnnulerProgrammation(); as c) {
+    <div class="voile" (click)="fermerAnnulationProgrammation()">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titre-annulation-programmation" (click)="$event.stopPropagation()">
+        <span class="modal-icone danger"><span class="material-symbols-outlined">event_busy</span></span>
+        <h2 id="titre-annulation-programmation">Annuler la programmation ?</h2>
+        <p class="modal-nom">« {{ c.nom }} »</p>
+        <p>La campagne reviendra en brouillon et aucun email ne sera envoyé à la date prévue.</p>
+        @if (erreurProgrammation()) { <p class="modal-erreur" role="alert">{{ erreurProgrammation() }}</p> }
+        <div class="modal-actions">
+          <button type="button" class="btn-annuler" [disabled]="programmation()" (click)="fermerAnnulationProgrammation()">Garder la programmation</button>
+          <button type="button" class="btn-supprimer" [disabled]="programmation()" (click)="confirmerAnnulationProgrammation()">{{ programmation() ? 'Annulation…' : 'Annuler la programmation' }}</button>
         </div>
       </div>
     </div>

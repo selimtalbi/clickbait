@@ -23,6 +23,7 @@ export interface CampagneDetail {
   modeleEmailId: number;
   departementIds: number[];
   nombreCibles: number;
+  dateProgrammation: string | null;
   modifiable: boolean; // false dès que la campagne est lancée
 }
 
@@ -32,6 +33,7 @@ export interface CampagneListee {
   statut: 'BROUILLON' | 'PROGRAMMEE' | 'EN_COURS' | 'TERMINEE';
   creeLe: string;
   dateLancement: string | null;
+  dateProgrammation: string | null;
   modeleNom: string;
   nombreCibles: number;
 }
@@ -80,6 +82,14 @@ export class CampagneService {
   // US27 : les envois liés sont supprimés côté serveur avec la campagne.
   supprimer(id: number) {
     return this.http.delete<{ id: number }>(`${this.api}/${id}`);
+  }
+
+  programmer(id: number, dateProgrammation: string) {
+    return this.http.post<CampagneCreee & { dateProgrammation: string }>(`${this.api}/${id}/programmer`, { dateProgrammation });
+  }
+
+  annulerProgrammation(id: number) {
+    return this.http.delete<CampagneCreee>(`${this.api}/${id}/programmer`);
   }
   
   // US24 : combien d'employés vont recevoir l'email ?

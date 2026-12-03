@@ -79,6 +79,7 @@ async function getCampaign(entrepriseId, id) {
       nom: true,
       statut: true,
       modeleEmailId: true,
+      dateProgrammation: true,
       envois: {
         where: envoisActifs,
         select: { utilisateur: { select: { departementId: true } } },
@@ -95,6 +96,7 @@ async function getCampaign(entrepriseId, id) {
     nom: campagne.nom,
     statut: campagne.statut,
     modeleEmailId: campagne.modeleEmailId,
+    dateProgrammation: campagne.dateProgrammation,
     departementIds,
     nombreCibles: campagne.envois.length,
     modifiable: STATUTS_MODIFIABLES.includes(campagne.statut),
@@ -171,6 +173,65 @@ async function deleteCampaign(entrepriseId, id) {
   throw new HttpError(409, 'Une campagne en cours ne peut pas être supprimée.');
 }
 
+// ---- US28 : programmer une campagne ----
+
+function lireDateProgrammation(value, maintenant = new Date()) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new HttpError(400, "La date doit être postérieure à l'heure actuelle.");
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime()) || date <= maintenant) {
+    throw new HttpError(400, "La date doit être postérieure à l'heure actuelle.");
+  }
+  return date;
+}
+
+async function programmerCampagne(entrepriseId, id, saisie = {}, maintenant = new Date()) {
+  const dateProgrammation = lireDateProgrammation(saisie.dateProgrammation, maintenant);
+  const existante = await prisma.campagne.findFirst({
+    where: { id, entrepriseId },
+    select: { id: true, nom: true },
+  });
+  if (!existante) throw new HttpError(404, 'Campagne introuvable.');
+
+  const nombreDestinataires = await prisma.envoi.count({
+    where: { campagneId: id, ...envoisActifs },
+  });
+  if (nombreDestinataires === 0) {
+    throw new HttpError(400, "Cette campagne n'a aucun destinataire actif.");
+  }
+
+  const programmation = await prisma.campagne.updateMany({
+    where: { id, entrepriseId, statut: { in: ['BROUILLON', 'PROGRAMMEE'] } },
+    data: { statut: 'PROGRAMMEE', dateProgrammation },
+  });
+  if (programmation.count === 0) {
+    const campagne = await prisma.campagne.findFirst({ where: { id, entrepriseId }, select: { statut: true } });
+    if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+    throw new HttpError(409, "Cette campagne est déjà lancée : elle ne peut plus être programmée.");
+  }
+  return { id, nom: existante.nom, statut: 'PROGRAMMEE', dateProgrammation };
+}
+
+async function annulerProgrammation(entrepriseId, id) {
+  const existante = await prisma.campagne.findFirst({
+    where: { id, entrepriseId },
+    select: { id: true, nom: true },
+  });
+  if (!existante) throw new HttpError(404, 'Campagne introuvable.');
+
+  const annulation = await prisma.campagne.updateMany({
+    where: { id, entrepriseId, statut: 'PROGRAMMEE' },
+    data: { statut: 'BROUILLON', dateProgrammation: null },
+  });
+  if (annulation.count === 0) {
+    const campagne = await prisma.campagne.findFirst({ where: { id, entrepriseId }, select: { statut: true } });
+    if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+    throw new HttpError(409, "Cette campagne n'est pas programmée.");
+  }
+  return { id, nom: existante.nom, statut: 'BROUILLON' };
+}
+
 // US23 : un manager ne voit que les campagnes de son entreprise.
 // L'id auto-incrémenté suit l'ordre de création, ce qui garde aussi la liste
 // cohérente pour les anciennes données créées avant l'ajout de creeLe.
@@ -184,6 +245,7 @@ async function listCampaigns(entrepriseId) {
       statut: true,
       creeLe: true,
       dateLancement: true,
+      dateProgrammation: true,
       modeleEmail: { select: { nom: true } },
       _count: { select: { envois: { where: { utilisateur: { actif: true } } } } },
     },
@@ -193,6 +255,7 @@ async function listCampaigns(entrepriseId) {
     statut: campagne.statut,
     creeLe: campagne.creeLe,
     dateLancement: campagne.dateLancement,
+    dateProgrammation: campagne.dateProgrammation,
     modeleNom: campagne.modeleEmail.nom,
     nombreCibles: campagne._count.envois,
   })));
@@ -236,6 +299,7 @@ async function lancerCampagne(campagneId, entrepriseId) {
     select: {
       id: true,
       nom: true,
+      statut: true,
       modeleEmail: { select: { expediteur: true, objet: true, corps: true } },
       envois: {
         where: envoisActifs,
@@ -244,6 +308,9 @@ async function lancerCampagne(campagneId, entrepriseId) {
     },
   });
   if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+  if (campagne.statut === 'PROGRAMMEE') {
+    throw new HttpError(409, 'Annulez la programmation avant de lancer maintenant.');
+  }
   if (campagne.envois.length === 0) throw new HttpError(400, "Cette campagne n'a aucun destinataire.");
 
   // Critère 4 : « passe à EN_COURS seulement si c'est encore BROUILLON », en une seule opération.
@@ -261,6 +328,13 @@ async function lancerCampagne(campagneId, entrepriseId) {
     select: { id: true, lienUnique: true, utilisateur: { select: { prenom: true, email: true } } },
   });
 
+  const resultat = await envoyerEnvois(campagne, envois);
+  return { id: campagne.id, nom: campagne.nom, statut: 'EN_COURS', ...resultat };
+}
+
+// US24 + US28 : une même boucle d'envoi, pour que les deux chemins gardent exactement
+// les mêmes règles (un échec est enregistré et n'arrête pas les autres destinataires).
+async function envoyerEnvois(campagne, envois) {
   const modele = campagne.modeleEmail;
   let envoyes = 0;
   let echecs = 0;
@@ -284,7 +358,38 @@ async function lancerCampagne(campagneId, entrepriseId) {
     }
   }
 
-  return { id: campagne.id, nom: campagne.nom, statut: 'EN_COURS', envoyes, echecs };
+  return { envoyes, echecs };
+}
+
+// Appelée seulement par le planificateur. Le verrou empêche deux ticks, une annulation
+// ou une suppression de lancer deux fois la même campagne.
+async function lancerCampagneProgrammee(campagneId, maintenant = new Date()) {
+  const verrou = await prisma.campagne.updateMany({
+    where: {
+      id: campagneId,
+      statut: 'PROGRAMMEE',
+      dateProgrammation: { lte: maintenant },
+      entreprise: { statut: 'ACTIVE' },
+    },
+    data: { statut: 'EN_COURS', dateLancement: maintenant },
+  });
+  if (verrou.count === 0) return null;
+
+  const campagne = await prisma.campagne.findUnique({
+    where: { id: campagneId },
+    select: {
+      id: true,
+      nom: true,
+      modeleEmail: { select: { expediteur: true, objet: true, corps: true } },
+      envois: {
+        where: envoisActifs,
+        select: { id: true, lienUnique: true, utilisateur: { select: { prenom: true, email: true } } },
+      },
+    },
+  });
+  if (!campagne) return null;
+  const resultat = await envoyerEnvois(campagne, campagne.envois);
+  return { id: campagne.id, nom: campagne.nom, statut: 'EN_COURS', ...resultat };
 }
 
 function erreur(status, message) {
@@ -356,4 +461,4 @@ async function clics(campagneId, entrepriseId, tri, ordre) {
   return lignes;
 }
 
-module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };
+module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, clics };
