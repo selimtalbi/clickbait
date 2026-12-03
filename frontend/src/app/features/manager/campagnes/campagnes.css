@@ -29,6 +29,10 @@ h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1; font-weight: 800; }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (max-width: 720px) { .page { padding: 30px 20px; } .header, .card { align-items: stretch; flex-direction: column; } .new-button { width: fit-content; } .actions .results { width: 100%; } }
 /* ---------- US24 : lancer une campagne ---------- */
+/* US26 : modifier (brouillon) ou consulter les paramètres (campagne lancée) */
+.modifier { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 15px 22px; background: var(--cb-white); color: var(--cb-primary); box-shadow: inset 0 0 0 2px var(--cb-surface-high); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.modifier:hover { background: var(--cb-surface); }
+@media (max-width: 720px) { .actions .modifier { box-sizing: border-box; width: 100%; } }
 .lancer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 15px 22px; background: var(--cb-primary); color: var(--cb-on-primary); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .lancer:hover { background: var(--cb-primary-container); }
 .succes { margin-bottom: 20px; background: #d9f5e3; color: #0b5d2a; text-align: left; }

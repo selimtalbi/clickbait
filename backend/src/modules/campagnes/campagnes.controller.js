@@ -37,6 +37,15 @@ function idDe(req) {
   return id;
 }
 
+// ---- US26 ----
+exports.get = handle((req) => service.getCampaign(entrepriseIdOf(req), idDe(req)));
+
+exports.update = handle(async (req) => {
+  const campagne = await service.updateCampaign(entrepriseIdOf(req), idDe(req), req.body ?? {});
+  await journaliser(req.user.id, 'CAMPAGNE_MODIFIEE');
+  return campagne;
+});
+
 exports.apercuLancement = handle((req) => service.apercuLancement(idDe(req), entrepriseIdOf(req)));
 
 exports.lancer = handle(async (req) => {

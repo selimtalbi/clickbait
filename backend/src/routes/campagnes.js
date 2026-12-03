@@ -5,6 +5,8 @@ const ctrl = require('../modules/campagnes/campagnes.controller');
 
 router.post('/', ctrl.create); // US22
 router.get('/', ctrl.list); // US23
+router.get('/:id', ctrl.get); // US26 : pré-remplit le formulaire de modification
+router.patch('/:id', ctrl.update); // US26 : modifier une campagne non lancée
 router.get('/:id/lancement', ctrl.apercuLancement); // US24 : nombre de destinataires
 router.post('/:id/lancer', ctrl.lancer); // US24
 router.get('/:id/statistiques', ctrl.statistiques);

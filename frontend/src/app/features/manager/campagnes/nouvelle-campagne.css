@@ -337,3 +337,38 @@ h1 {
 @media (min-width: 1024px) and (hover: none) and (pointer: coarse) {
   .recap { top: 4.5rem; }
 }
+
+/* ---------- US26 : modification et lecture seule ---------- */
+.bandeau {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 1.5rem;
+  padding: 16px 20px;
+  border-radius: 24px;
+  background: var(--cb-yellow);
+  color: var(--cb-primary);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.bandeau a {
+  color: var(--cb-primary);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.champ[readonly] { cursor: default; }
+.champ[readonly]:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+/* campagne lancée : rien n'est cliquable, les options non choisies s'estompent */
+.choix.verrouille { cursor: default; }
+.choix.verrouille:not(.selected) { opacity: 0.55; }
+.choix.verrouille:not(.selected):hover { background: var(--cb-white); }
+/* le bouton « Voir les résultats » est un lien qui ressemble au bouton principal */
+.btn-lien {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}

@@ -11,11 +11,8 @@
       <span class="dot"></span>
       <span>Simulations bienveillantes</span>
     </div>
-    <h1>Nouvelle campagne</h1>
-    <p class="lead">
-      Choisissez un modèle d'email et les départements à entraîner. Rien n'est envoyé ici : la
-      campagne est créée en brouillon.
-    </p>
+    <h1>{{ titre() }}</h1>
+    <p class="lead">{{ sousTitre() }}</p>
   </div>
 </header>
 
@@ -24,6 +21,15 @@
 } @else if (erreurListes()) {
   <p class="state state-error" role="alert">{{ erreurListes() }}</p>
 } @else {
+  @if (lectureSeule()) {
+    <p class="bandeau" role="status">
+      <span class="material-symbols-outlined">lock</span>
+      <span>
+        Campagne déjà lancée ({{ statutLibelle() }}) : les paramètres sont en lecture seule.
+        <a [routerLink]="['/manager/campagnes', campagneId, 'resultats']">Voir les résultats</a>
+      </span>
+    </p>
+  }
   <div class="layout">
     <!-- ========== Colonne gauche : le formulaire ========== -->
     <div class="colonne">
@@ -43,6 +49,7 @@
           placeholder="Ex. : Test de rentrée"
           aria-label="Nom de la campagne"
           [value]="nom()"
+          [readOnly]="lectureSeule()"
           (input)="changerNom($event)"
         />
       </section>
@@ -62,11 +69,12 @@
         } @else {
           <div class="choix-liste">
             @for (m of modeles(); track m.id) {
-              <label class="choix" [class.selected]="modeleId() === m.id">
+              <label class="choix" [class.selected]="modeleId() === m.id" [class.verrouille]="lectureSeule()">
                 <input
                   type="radio"
                   name="modele"
                   [checked]="modeleId() === m.id"
+                  [disabled]="lectureSeule()"
                   (change)="modeleId.set(m.id)"
                 />
                 <span class="choix-texte">
@@ -103,12 +111,13 @@
               <label
                 class="choix"
                 [class.selected]="departementIds().includes(d.id)"
-                [class.desactive]="d.nombreEmployes === 0"
+                [class.desactive]="d.nombreEmployes === 0 && !lectureSeule()"
+                [class.verrouille]="lectureSeule()"
               >
                 <input
                   type="checkbox"
                   [checked]="departementIds().includes(d.id)"
-                  [disabled]="d.nombreEmployes === 0"
+                  [disabled]="d.nombreEmployes === 0 || lectureSeule()"
                   (change)="basculerDepartement(d.id)"
                 />
                 <span class="choix-texte">
@@ -147,11 +156,11 @@
       </div>
       <div class="ligne ligne-total">
         <span class="ligne-label">Destinataires totaux</span>
-        <span class="ligne-valeur">{{ totalDestinataires() }}</span>
+        <span class="ligne-valeur">{{ totalAffiche() }}</span>
       </div>
       <div class="ligne">
         <span class="ligne-label">Statut</span>
-        <span class="statut">Brouillon</span>
+        <span class="statut">{{ statutLibelle() }}</span>
       </div>
 
       @if (succes()) {
@@ -161,9 +170,19 @@
         <p class="message message-erreur" role="alert">{{ erreur() }}</p>
       }
 
-      <button type="button" class="btn-principal" [disabled]="!peutCreer()" (click)="creer()">
-        {{ envoi() ? 'Création en cours…' : 'Créer la campagne' }}
-      </button>
+      @if (lectureSeule()) {
+        <a class="btn-principal btn-lien" [routerLink]="['/manager/campagnes', campagneId, 'resultats']">
+          Voir les résultats
+        </a>
+      } @else {
+        <button type="button" class="btn-principal" [disabled]="!peutCreer()" (click)="creer()">
+          {{
+            envoi()
+              ? modeEdition ? 'Enregistrement…' : 'Création en cours…'
+              : modeEdition ? 'Enregistrer les modifications' : 'Créer la campagne'
+          }}
+        </button>
+      }
     </aside>
   </div>
 }
