@@ -55,6 +55,15 @@
                 <span class="material-symbols-outlined">send</span> Lancer
               </button>
             }
+            @if (campagne.statut === 'BROUILLON' || campagne.statut === 'PROGRAMMEE') {
+              <a class="modifier" [routerLink]="['/manager/campagnes', campagne.id, 'modifier']">
+                <span class="material-symbols-outlined">edit</span> Modifier
+              </a>
+            } @else {
+              <a class="modifier" [routerLink]="['/manager/campagnes', campagne.id, 'modifier']">
+                <span class="material-symbols-outlined">lock</span> Paramètres
+              </a>
+            }
             <a class="results" [routerLink]="['/manager/campagnes', campagne.id, 'resultats']">
               {{ campagne.statut === 'BROUILLON' ? 'Voir le détail' : 'Voir les résultats' }}
               <span class="material-symbols-outlined">arrow_forward</span>

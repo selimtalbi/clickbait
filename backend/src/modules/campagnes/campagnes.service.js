@@ -3,9 +3,9 @@ const prisma = require('../../lib/prisma');
 const HttpError = require('../../utils/httpError');
 const { envoyer } = require('../../utils/mailer');
 
-// US22 : crée une campagne en BROUILLON + une ligne d'envoi par employé ciblé.
-// Rien n'est envoyé ici (c'est US24). Le statut vaut BROUILLON par défaut (schema.prisma).
-async function createCampaign(entrepriseId, { nom, modeleEmailId, departementIds } = {}) {
+// US22 + US26 : mêmes règles de validation pour créer ET pour modifier une campagne.
+// Renvoie le nom nettoyé, le modèle choisi et la liste des employés ciblés.
+async function validerSaisie(entrepriseId, { nom, modeleEmailId, departementIds } = {}) {
   // 1. Nom : obligatoire, 100 caractères maximum
   const name = (typeof nom === 'string' ? nom : '').trim().replace(/\s+/g, ' ');
   if (!name) throw new HttpError(400, 'Le nom de la campagne est obligatoire.');
@@ -37,6 +37,14 @@ async function createCampaign(entrepriseId, { nom, modeleEmailId, departementIds
   });
   if (employes.length === 0) throw new HttpError(400, 'Aucun employé actif dans les départements choisis.');
 
+  return { name, modeleId, employes };
+}
+
+// US22 : crée une campagne en BROUILLON + une ligne d'envoi par employé ciblé.
+// Rien n'est envoyé ici (c'est US24). Le statut vaut BROUILLON par défaut (schema.prisma).
+async function createCampaign(entrepriseId, saisie = {}) {
+  const { name, modeleId, employes } = await validerSaisie(entrepriseId, saisie);
+
   // 5. Tout ou rien : la campagne ET ses envois sont créés dans une seule opération
   const campagne = await prisma.campagne.create({
     data: {
@@ -54,6 +62,91 @@ async function createCampaign(entrepriseId, { nom, modeleEmailId, departementIds
   });
 
   return { ...campagne, nombreCibles: employes.length };
+}
+
+// ---- US26 : modifier une campagne non lancée ----
+
+// Critère 1 : seules ces campagnes se modifient. Dès qu'elle est lancée, elle est verrouillée.
+const STATUTS_MODIFIABLES = ['BROUILLON', 'PROGRAMMEE'];
+
+// Sert à pré-remplir le formulaire. Les départements cochés ne sont pas stockés tels quels :
+// on les retrouve grâce aux départements des employés ciblés (aucune migration nécessaire).
+async function getCampaign(entrepriseId, id) {
+  const campagne = await prisma.campagne.findFirst({
+    where: { id, entrepriseId }, // jamais la campagne d'une autre entreprise
+    select: {
+      id: true,
+      nom: true,
+      statut: true,
+      modeleEmailId: true,
+      envois: {
+        where: envoisActifs,
+        select: { utilisateur: { select: { departementId: true } } },
+      },
+    },
+  });
+  if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+
+  const departementIds = [
+    ...new Set(campagne.envois.map((e) => e.utilisateur.departementId).filter((d) => d !== null)),
+  ];
+  return {
+    id: campagne.id,
+    nom: campagne.nom,
+    statut: campagne.statut,
+    modeleEmailId: campagne.modeleEmailId,
+    departementIds,
+    nombreCibles: campagne.envois.length,
+    modifiable: STATUTS_MODIFIABLES.includes(campagne.statut),
+  };
+}
+
+// Critères 1 et 2 : modifie nom, modèle et cibles d'une campagne non lancée, avec les règles de US22.
+async function updateCampaign(entrepriseId, id, saisie = {}) {
+  const existante = await prisma.campagne.findFirst({
+    where: { id, entrepriseId },
+    select: { id: true, statut: true },
+  });
+  if (!existante) throw new HttpError(404, 'Campagne introuvable.');
+  if (!STATUTS_MODIFIABLES.includes(existante.statut)) {
+    throw new HttpError(409, "Cette campagne est déjà lancée : elle n'est plus modifiable.");
+  }
+
+  const { name, modeleId, employes } = await validerSaisie(entrepriseId, saisie);
+  const cibles = employes.map((e) => e.id);
+
+  // Tout ou rien : si une étape échoue, rien n'est modifié.
+  await prisma.$transaction(async (tx) => {
+    // « Je modifie seulement si elle n'est pas lancée », en une seule opération.
+    // Si le lancement arrive en même temps, un seul des deux gagne (count = 0 pour l'autre).
+    const verrou = await tx.campagne.updateMany({
+      where: { id, entrepriseId, statut: { in: STATUTS_MODIFIABLES } },
+      data: { nom: name, modeleEmailId: modeleId },
+    });
+    if (verrou.count === 0) {
+      throw new HttpError(409, "Cette campagne est déjà lancée : elle n'est plus modifiable.");
+    }
+
+    // On retire les envois des employés qui ne sont plus ciblés (rien n'est encore envoyé)...
+    await tx.envoi.deleteMany({
+      where: { campagneId: id, dateEnvoi: null, utilisateurId: { notIn: cibles } },
+    });
+    // ... et on ajoute ceux des nouveaux. Les employés déjà ciblés gardent leur envoi (et leur lien).
+    const deja = await tx.envoi.findMany({ where: { campagneId: id }, select: { utilisateurId: true } });
+    const dejaCibles = new Set(deja.map((e) => e.utilisateurId));
+    const nouveaux = cibles.filter((uid) => !dejaCibles.has(uid));
+    if (nouveaux.length > 0) {
+      await tx.envoi.createMany({
+        data: nouveaux.map((uid) => ({
+          campagneId: id,
+          utilisateurId: uid,
+          lienUnique: crypto.randomBytes(16).toString('hex'),
+        })),
+      });
+    }
+  });
+
+  return { id, nom: name, statut: existante.statut, modeleEmailId: modeleId, nombreCibles: cibles.length };
 }
 
 // US23 : un manager ne voit que les campagnes de son entreprise.
@@ -139,12 +232,19 @@ async function lancerCampagne(campagneId, entrepriseId) {
   });
   if (verrou.count === 0) throw new HttpError(409, 'Cette campagne a déjà été lancée.');
 
+  // US26 : une modification a pu changer les cibles juste avant le verrou. Maintenant que la campagne
+  // est verrouillée (elle n'est plus modifiable), on relit la liste définitive des destinataires.
+  const envois = await prisma.envoi.findMany({
+    where: { campagneId: campagne.id, ...envoisActifs },
+    select: { id: true, lienUnique: true, utilisateur: { select: { prenom: true, email: true } } },
+  });
+
   const modele = campagne.modeleEmail;
   let envoyes = 0;
   let echecs = 0;
 
   // Critère 2 : un email par employé, avec son lien unique.
-  for (const envoi of campagne.envois) {
+  for (const envoi of envois) {
     const lien = `${FRONTEND_URL}/verification/${envoi.lienUnique}`;
     try {
       await envoyer({
@@ -234,4 +334,4 @@ async function clics(campagneId, entrepriseId, tri, ordre) {
   return lignes;
 }
 
-module.exports = { createCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };
+module.exports = { createCampaign, getCampaign, updateCampaign, listCampaigns, apercuLancement, lancerCampagne, statistiques, clics };

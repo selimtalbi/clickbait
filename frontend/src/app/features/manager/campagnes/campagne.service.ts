@@ -15,6 +15,17 @@ export interface CampagneCreee {
   nombreCibles: number;
 }
 
+// US26 : réponse de GET /campagnes/:id (sert à pré-remplir le formulaire de modification)
+export interface CampagneDetail {
+  id: number;
+  nom: string;
+  statut: 'BROUILLON' | 'PROGRAMMEE' | 'EN_COURS' | 'TERMINEE';
+  modeleEmailId: number;
+  departementIds: number[];
+  nombreCibles: number;
+  modifiable: boolean; // false dès que la campagne est lancée
+}
+
 export interface CampagneListee {
   id: number;
   nom: string;
@@ -54,6 +65,16 @@ export class CampagneService {
 
   lister() {
     return this.http.get<CampagneListee[]>(this.api);
+  }
+
+  // US26 : une campagne, pour pré-remplir le formulaire
+  obtenir(id: number) {
+    return this.http.get<CampagneDetail>(`${this.api}/${id}`);
+  }
+
+  // US26 : enregistre les modifications d'une campagne non lancée
+  modifier(id: number, campagne: NouvelleCampagne) {
+    return this.http.patch<CampagneCreee>(`${this.api}/${id}`, campagne);
   }
   
   // US24 : combien d'employés vont recevoir l'email ?
