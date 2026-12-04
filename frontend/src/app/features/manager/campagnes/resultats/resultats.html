@@ -41,6 +41,14 @@
         <span class="label">Taux de clic</span>
         <strong>{{ s.tauxClic === null ? 'S/O' : s.tauxClic.toFixed(1) + ' %' }}</strong>
       </article>
+      <article class="card c-open">
+        <span class="label">Emails ouverts</span>
+        <strong>{{ s.emailsOuverts === undefined ? 'S/O' : s.emailsOuverts }}</strong>
+      </article>
+      <article class="card c-open-rate">
+        <span class="label">Taux d'ouverture</span>
+        <strong>{{ s.tauxOuverture == null ? 'S/O' : s.tauxOuverture.toFixed(1) + ' %' }}</strong>
+      </article>
       <article class="card c-trap">
         <span class="label">Utilisateurs piégés</span>
         <strong>{{ s.pieges }}</strong>

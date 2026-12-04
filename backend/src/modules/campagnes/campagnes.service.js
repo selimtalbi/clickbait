@@ -265,6 +265,8 @@ async function listCampaigns(entrepriseId) {
 
 // Adresse du site Angular : sert à fabriquer le lien de suivi de chaque employé.
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:4200';
+// L'API est distincte du front : le client mail charge directement ce pixel public.
+const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
 
 // Seuls les employés actifs reçoivent l'email.
 const envoisActifs = { utilisateur: { actif: true } };
@@ -272,14 +274,23 @@ const envoisActifs = { utilisateur: { actif: true } };
 // Remplace les « trous » du modèle par les vraies valeurs.
 // Remplace {prenom} normalement, et transforme {lien} ou {lien:Texte affiché}
 // en vrai lien HTML : le texte visible est différent de l'adresse réelle (technique de phishing classique).
-function remplirHtml(texte, prenom, lien) {
+function remplirHtml(texte, prenom, lien, pixel) {
   let corps = texte.replaceAll('{prenom}', prenom);
   corps = corps.replace(/\{lien(?::([^}]+))?\}/g, (_match, texteLien) => {
     const affiche = (texteLien || 'Cliquez ici').trim();
     return `<a href="${lien}" style="color:#003441;font-weight:700;">${affiche}</a>`;
   });
   corps = corps.replace(/\n/g, '<br>');
-  return `<!DOCTYPE html><html><body style="font-family:sans-serif;font-size:15px;color:#1a1a1a;">${corps}</body></html>`;
+  return `<!DOCTYPE html><html><body style="font-family:sans-serif;font-size:15px;color:#1a1a1a;">${corps}<img src="${pixel}" width="1" height="1" alt="" style="display:none" /></body></html>`;
+}
+
+// La version texte reste lisible dans les clients qui ne rendent pas le HTML.
+// Elle ne contient volontairement aucun pixel de suivi.
+function remplirTexte(texte, prenom, lien) {
+  let corps = texte.replaceAll('{prenom}', prenom);
+  return corps.replace(/\{lien(?::([^}]+))?\}/g, (_match, texteLien) =>
+    `${(texteLien || 'Cliquez ici').trim()} : ${lien}`,
+  );
 }
 
 // Critère 1 : donne le nombre exact de destinataires, pour la fenêtre de confirmation.
@@ -342,12 +353,14 @@ async function envoyerEnvois(campagne, envois) {
   // Critère 2 : un email par employé, avec son lien unique.
   for (const envoi of envois) {
     const lien = `${FRONTEND_URL}/verification/${envoi.lienUnique}`;
+    const pixel = `${API_PUBLIC_URL}/api/ouverture/${envoi.lienUnique}.gif`;
     try {
       await envoyer({
         from: modele.expediteur,
         to: envoi.utilisateur.email,
         subject: modele.objet,
-        html: remplirHtml(modele.corps, envoi.utilisateur.prenom, lien),
+        html: remplirHtml(modele.corps, envoi.utilisateur.prenom, lien, pixel),
+        text: remplirTexte(modele.corps, envoi.utilisateur.prenom, lien),
       });
       await prisma.envoi.update({ where: { id: envoi.id }, data: { dateEnvoi: new Date(), erreurEnvoi: null } });
       envoyes++;
@@ -411,19 +424,23 @@ async function campagneDeLEntreprise(id, entrepriseId) {
 // One definition shared by US29, US30 and US31, so they can never disagree.
 const envoyesWhere = (campagneId) => ({ campagneId, dateEnvoi: { not: null }, erreurEnvoi: null });
 const piegesWhere = (campagneId) => ({ ...envoyesWhere(campagneId), clique: true });
+// Les clics historiques guérissent les données créées avant US32 : un clic implique une ouverture.
+const ouvertsWhere = (campagneId) => ({ ...envoyesWhere(campagneId), OR: [{ ouvert: true }, { clique: true }] });
 
 // US29 + US30
 async function statistiques(campagneId, entrepriseId) {
   const campagne = await campagneDeLEntreprise(campagneId, entrepriseId);
 
-  const [envoyes, echecs, pieges] = await Promise.all([
+  const [envoyes, echecs, pieges, emailsOuverts] = await Promise.all([
     prisma.envoi.count({ where: envoyesWhere(campagneId) }),
     prisma.envoi.count({ where: { campagneId, erreurEnvoi: { not: null } } }),
     prisma.envoi.count({ where: piegesWhere(campagneId) }),
+    prisma.envoi.count({ where: ouvertsWhere(campagneId) }),
   ]);
 
   const tauxClic = envoyes === 0 ? null : Math.round((pieges / envoyes) * 1000) / 10;
-  return { campagne, envoyes, echecs, pieges, tauxClic };
+  const tauxOuverture = envoyes === 0 ? null : Math.round((emailsOuverts / envoyes) * 1000) / 10;
+  return { campagne, envoyes, echecs, pieges, tauxClic, emailsOuverts, tauxOuverture };
 }
 
 // US31

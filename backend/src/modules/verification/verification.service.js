@@ -18,7 +18,8 @@ async function enregistrerClic(code) {
 
   // Critère 2 : un seul comptage par employé (utile pour US30). On n'écrase pas une date déjà posée.
   if (!envoi.clique) {
-    await prisma.envoi.update({ where: { id: envoi.id }, data: { clique: true, dateClic: new Date() } });
+    // Un clic implique que le message a été ouvert : les deux indicateurs restent cohérents.
+    await prisma.envoi.update({ where: { id: envoi.id }, data: { clique: true, ouvert: true, dateClic: new Date() } });
     await journaliser(envoi.utilisateurId, 'LIEN_CLIQUE');
   }
 
