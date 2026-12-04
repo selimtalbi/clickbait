@@ -9,6 +9,8 @@ export interface StatistiquesCampagne {
   echecs: number;            // US29: failures, shown separately
   pieges: number;            // US30: distinct employees who clicked
   tauxClic: number | null;   // US30: % with 1 decimal, null when nothing was sent
+  emailsOuverts?: number;    // US32: optional so an older API displays safely
+  tauxOuverture?: number | null;
 }
 
 export interface LigneClic {

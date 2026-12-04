@@ -31,6 +31,7 @@ services:
       SMTP_HOST: mailpit
       JWT_SECRET: ${JWT_SECRET}
       SMTP_PORT: 1025
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:3000}
     command: sh -c "npx prisma generate && npx prisma migrate deploy && npm run dev"
     volumes:
       - ./backend:/app

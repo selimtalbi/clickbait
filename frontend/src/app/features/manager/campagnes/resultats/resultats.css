@@ -59,6 +59,8 @@ h1 {
 .c-sent { --accent: #0e3b4a; }
 .c-fail { --accent: #b3261e; }
 .c-rate { --accent: #f2b441; }
+.c-open { --accent: #4b8f8c; }
+.c-open-rate { --accent: #3c7a89; }
 .c-trap { --accent: #ff6b57; }
 .label {
   display: block; font-size: 0.8rem; font-weight: 700;
