@@ -55,6 +55,41 @@
       </article>
     </div>
 
+    <!-- US33 : départements les plus vulnérables -->
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Départements à former en priorité <span class="count">{{ departements().length }}</span></h2>
+          <p>Classés du taux de clic le plus élevé au plus faible, pour cibler vos formations.</p>
+        </div>
+      </div>
+
+      @if (departements().length === 0) {
+        <div class="empty">Aucun département dans votre entreprise pour le moment.</div>
+      } @else {
+        <ol class="ranking">
+          @for (d of departements(); track d.departementId ?? 'aucun') {
+            <li class="rank-row" [class.top]="d.rang === 1 && (d.tauxClic ?? 0) > 0">
+              <span class="rank-num" aria-hidden="true">{{ d.rang ?? '–' }}</span>
+              <div class="rank-main">
+                <div class="rank-top">
+                  <strong>{{ d.nom }}</strong>
+                  <span class="rank-rate" [class.na]="d.tauxClic === null">{{ d.tauxClic === null ? 'S/O' : d.tauxClic.toFixed(1) + ' %' }}</span>
+                </div>
+                <div class="bar" role="img" [attr.aria-label]="d.tauxClic === null ? 'Aucun employé ciblé' : 'Taux de clic ' + d.tauxClic.toFixed(1) + ' pour cent'">
+                  <span class="bar-fill" [style.width.%]="d.tauxClic ?? 0"></span>
+                </div>
+                <small class="rank-detail">
+                  @if (d.tauxClic === null) { Aucun employé de ce département n'a été ciblé. }
+                  @else { {{ d.pieges }} piégé{{ d.pieges > 1 ? 's' : '' }} sur {{ d.envoyes }} email{{ d.envoyes > 1 ? 's' : '' }} envoyé{{ d.envoyes > 1 ? 's' : '' }} }
+                </small>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
     <!-- Table panel -->
     <section class="panel">
       <div class="section-head">
