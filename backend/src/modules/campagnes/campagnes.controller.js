@@ -99,5 +99,13 @@ async function clics(req, res, next) {
   } catch (e) { next(e); }
 }
 
+// US33 : classement des départements par taux de clic
+async function departementsVulnerables(req, res, next) {
+  try {
+    res.json(await service.departementsVulnerables(parseId(req), req.user.entrepriseId));
+  } catch (e) { next(e); }
+}
+
 exports.statistiques = statistiques;
 exports.clics = clics;
+exports.departementsVulnerables = departementsVulnerables;
