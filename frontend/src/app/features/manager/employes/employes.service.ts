@@ -26,6 +26,8 @@ export interface NouvelEmploye {
   departementId: number | null;
 }
 
+export type ModifEmploye = NouvelEmploye;
+
 export interface EmployeCree {
   employe: Employe;
   motDePasseTemporaire: string;
@@ -44,5 +46,7 @@ export class EmployesService {
   }
 
   creer(data: NouvelEmploye) { return this.http.post<EmployeCree>(`${this.api}/employes`, data); }
+  modifier(id: number, data: ModifEmploye) { return this.http.patch<Employe>(`${this.api}/employes/${id}`, data); } // US17
+  supprimer(id: number) { return this.http.delete<{ message: string }>(`${this.api}/employes/${id}`); } // US18
   departements() { return this.http.get<DepartementLite[]>(`${this.api}/departements`); }
 }
