@@ -29,9 +29,7 @@ export class ManagerLayout {
     { label: 'Affectation', icon: 'group_add', route: '/manager/affectation' },
     { label: 'Employés', icon: 'group', route: '/manager/employes' },
     { label: 'Managers', icon: 'admin_panel_settings', route: '/manager/managers' },
-    { label: 'Formations', icon: 'school' },
-    { label: 'Activité', icon: 'pulse_alert' },
-    { label: 'Rapports', icon: 'bar_chart' },
+    { label: 'Rapports', icon: 'bar_chart', route: '/manager/rapports' },
     { label: 'Profile', icon: 'manage_accounts' ,route: '/manager/profile'},
   ];
 

@@ -5,7 +5,8 @@
       <h1>Campagnes</h1>
       <p>Créez, suivez et consultez les résultats de vos simulations.</p>
     </div>
-    <div class="header-actions"><a class="results" routerLink="/manager/campagnes/evolution"><span class="material-symbols-outlined">trending_up</span> Évolution</a><a class="new-button" routerLink="/manager/campagnes/nouvelle"><span class="material-symbols-outlined">add</span> Nouvelle campagne</a></div>
+    <div class="header-actions"><a class="results" routerLink="/manager/campagnes/evolution"><span class="material-symbols-outlined">trending_up</span> Évolution</a><button class="results report-button" type="button" [disabled]="generationRapport()" (click)="telechargerRapport()"><span class="material-symbols-outlined">picture_as_pdf</span>{{ generationRapport() ? 'Génération…' : 'Télécharger le rapport PDF' }}</button><a class="new-button" routerLink="/manager/campagnes/nouvelle"><span class="material-symbols-outlined">add</span> Nouvelle campagne</a></div>
+    @if (erreurRapport()) { <p class="report-error" role="alert">{{ erreurRapport() }}</p> }
   </header>
 
   @if (resultat(); as r) {

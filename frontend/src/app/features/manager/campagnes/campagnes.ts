@@ -15,6 +15,30 @@ export class Campagnes implements OnInit {
   campagnes = signal<CampagneListee[]>([]);
   chargement = signal(true);
   erreur = signal('');
+  generationRapport = signal(false);
+  erreurRapport = signal('');
+
+  telechargerRapport() {
+    if (this.generationRapport()) return;
+    this.generationRapport.set(true);
+    this.erreurRapport.set('');
+    this.service.telechargerRapport().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const lien = document.createElement('a');
+        const jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tunis', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        lien.href = url;
+        lien.download = `rapport-clickbait-${jour}.pdf`;
+        lien.click();
+        URL.revokeObjectURL(url);
+        this.generationRapport.set(false);
+      },
+      error: () => {
+        this.erreurRapport.set('Impossible de générer le rapport. Réessayez.');
+        this.generationRapport.set(false);
+      },
+    });
+  }
 
   
   // US24 : lancement

@@ -1,0 +1,22 @@
+<main class="page">
+  <a class="back" routerLink="/manager">← Tableau de bord</a>
+  <header>
+    <span class="eyebrow"><i></i> Partage des résultats</span>
+    <h1>Rapports</h1>
+    <p>Générez un document PDF récapitulatif des campagnes et indicateurs de votre entreprise.</p>
+  </header>
+
+  <section class="card" aria-labelledby="report-title">
+    <span class="icon material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>
+    <div class="copy">
+      <h2 id="report-title">Rapport de l’entreprise</h2>
+      <p>Le PDF comprend les indicateurs clés et jusqu’aux 200 campagnes les plus récentes.</p>
+      <p class="note">Taux de complétion des formations indisponible dans cette version.</p>
+    </div>
+    <button type="button" class="download" [disabled]="generation()" (click)="telecharger()">
+      <span class="material-symbols-outlined">download</span>
+      {{ generation() ? 'Génération…' : 'Télécharger le rapport PDF' }}
+    </button>
+  </section>
+  @if (erreur()) { <p class="error" role="alert">{{ erreur() }}</p> }
+</main>
