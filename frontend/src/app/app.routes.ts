@@ -63,6 +63,12 @@ export const routes: Routes = [
       import('./features/journal/journal-list/journal-list').then(m => m.JournalList),
   },
   {
+    path: 'admin/stats',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/stats/admin-stats').then(m => m.AdminStats),
+  },
+  {
     path: 'manager',
     component: ManagerLayout,
     canActivate: [roleGuard('MANAGER')],

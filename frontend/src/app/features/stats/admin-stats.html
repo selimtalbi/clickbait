@@ -1,0 +1,54 @@
+<header class="head">
+  <div class="intro">
+    <span class="badge"><i class="dot"></i>Plateforme • Supervision</span>
+    <h1>Statistiques globales</h1>
+    <p>Une vue agrégée de l'usage de ClickBait sur toutes les entreprises clientes.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn-out" (click)="charger()" [disabled]="chargement()"><span class="ms">refresh</span>Actualiser</button>
+    <a class="btn-add" routerLink="/admin/entreprises"><span class="ms">domain</span>Entreprises</a>
+    <a class="btn-out" routerLink="/admin/journal"><span class="ms">history</span>Journal</a>
+    <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
+  </div>
+</header>
+
+@if (chargement()) {
+  <div class="grid" aria-busy="true" aria-live="polite">
+    @for (i of [1, 2, 3, 4]; track i) { <div class="card skeleton"></div> }
+  </div>
+} @else if (erreur()) {
+  <div class="pod pod-coral" role="alert">
+    <span class="ms">error</span><span>{{ erreur() }}</span>
+    <button type="button" class="btn-ghost" (click)="charger()">Réessayer</button>
+  </div>
+} @else if (stats(); as s) {
+  <div class="grid">
+    <article class="card">
+      <span class="ico c0"><span class="ms">domain</span></span>
+      <span class="label">Entreprises actives</span>
+      <strong class="num">{{ nb(s.entreprisesActives) }}</strong>
+      <span class="hint">sur {{ nb(s.entreprisesTotal) }} au total</span>
+    </article>
+
+    <article class="card">
+      <span class="ico c1"><span class="ms">groups</span></span>
+      <span class="label">Employés</span>
+      <strong class="num">{{ nb(s.employes) }}</strong>
+      <span class="hint">comptes employés actifs</span>
+    </article>
+
+    <article class="card">
+      <span class="ico c2"><span class="ms">campaign</span></span>
+      <span class="label">Campagnes</span>
+      <strong class="num">{{ nb(s.campagnes) }}</strong>
+      <span class="hint">toutes entreprises confondues</span>
+    </article>
+
+    <article class="card">
+      <span class="ico c3"><span class="ms">ads_click</span></span>
+      <span class="label">Taux de clic moyen</span>
+      <strong class="num">{{ taux(s.tauxClicMoyen) }}</strong>
+      <span class="hint">{{ nb(s.pieges) }} clic(s) sur {{ nb(s.envoyes) }} email(s) envoyé(s)</span>
+    </article>
+  </div>
+}
