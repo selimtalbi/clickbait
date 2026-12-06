@@ -8,9 +8,11 @@ function entrepriseIdOf(req) {
   return id;
 }
 
-const handle = (fn, status = 200) => async (req, res) => {
+const handle = (fn, status = 200, action) => async (req, res) => {
   try {
-    res.status(status).json(await fn(req));
+    const result = await fn(req);
+    if (action) await journaliser(req.user.id, action);
+    res.status(status).json(result);
   } catch (err) {
     if (err instanceof HttpError) return res.status(err.status).json({ message: err.message });
     console.error(err);
@@ -32,6 +34,7 @@ exports.list = handle((req) => {
 });
 
 exports.all = handle((req) => service.listAllEmployees(entrepriseIdOf(req)));
+exports.create = handle((req) => service.createEmployee(entrepriseIdOf(req), req.body), 201, 'EMPLOYE_CREE');
 exports.create = handle((req) => service.createEmployee(entrepriseIdOf(req), req.body), 201);
 
 exports.update = handle(async (req) => { // US17

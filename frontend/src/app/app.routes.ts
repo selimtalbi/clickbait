@@ -50,7 +50,18 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm),
   },
-
+  {
+    path: 'admin/entreprises/:id/modifier',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/entreprises/entreprise-form').then(m => m.EntrepriseForm),
+  },
+  {
+    path: 'admin/journal',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/journal/journal-list/journal-list').then(m => m.JournalList),
+  },
   {
     path: 'manager',
     component: ManagerLayout,
