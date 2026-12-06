@@ -37,12 +37,12 @@
 
 .logo { display: block; height: 48px; width: auto; margin-bottom: 1.5rem; }
 
-/* Pour avoir exactement la même police de titre que la connexion,
-   copiez ici le font-family de son <h1>. */
+/* Même police de titre que la page de connexion (login.css), plus arrondie. */
 h1 {
   margin: 0 0 .75rem;
   color: var(--encre);
-  font-family: 'Arial Black', 'Archivo Black', Impact, sans-serif;
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
   font-size: 1.9rem;
   line-height: 1.15;
   letter-spacing: -.01em;
@@ -138,3 +138,15 @@ input:focus {
 
 @media (max-width: 480px) { .carte { padding: 1.75rem 1.25rem 1.5rem; } h1 { font-size: 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { .carte, * { animation: none !important; transition: none !important; } }
+
+/* Mobile, tablette et écrans tactiles : il n'y a plus de barre latérale à gauche,
+   on annule le décalage ci-dessus pour que la carte reste centrée dans l'écran. */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  :host {
+    margin-left: 0;
+    width: auto;
+  }
+}
+
+/* Même police que le reste de l'application, quel que soit l'espace (Manager ou Employé). */
+:host { font-family: var(--cb-font-body); }

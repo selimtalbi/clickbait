@@ -55,4 +55,43 @@ async function assignEmployees(entrepriseId, departementId, employeIds) {
   return { affectes: ids.length, departements: await listDepartments(entrepriseId) };
 }
 
-module.exports = { listDepartments, createDepartment, assignEmployees };
+async function updateDepartment(entrepriseId, id, nom) {
+  if (!Number.isInteger(id)) throw new HttpError(400, 'Département invalide.');
+  const name = (typeof nom === 'string' ? nom : '').trim().replace(/\s+/g, ' ');
+  if (!name) throw new HttpError(400, 'Le nom du département est obligatoire.');
+  if (name.length > 100) throw new HttpError(400, 'Le nom est trop long (100 caractères maximum).');
+
+  const dep = await prisma.departement.findFirst({ where: { id, entrepriseId }, select: { id: true } });
+  if (!dep) throw new HttpError(404, 'Département introuvable.');
+
+  const doublon = await prisma.departement.findFirst({
+    where: { entrepriseId, id: { not: id }, nom: { equals: name, mode: 'insensitive' } },
+    select: { id: true },
+  });
+  if (doublon) throw new HttpError(409, 'Ce département existe déjà dans votre entreprise.');
+
+  try {
+    return format(await prisma.departement.update({ where: { id }, data: { nom: name }, select }));
+  } catch (err) {
+    if (err.code === 'P2002') throw new HttpError(409, 'Ce département existe déjà dans votre entreprise.');
+    throw err;
+  }
+}
+
+// US13 : supprime un département, refusé si des employés y sont affectés
+async function deleteDepartment(entrepriseId, id) {
+  if (!Number.isInteger(id)) throw new HttpError(400, 'Département invalide.');
+  const dep = await prisma.departement.findFirst({ where: { id, entrepriseId }, select: { id: true, nom: true } });
+  if (!dep) throw new HttpError(404, 'Département introuvable.');
+
+  // Même règle que le compteur affiché : employés actifs uniquement
+  const nb = await prisma.utilisateur.count({ where: { departementId: id, entrepriseId, role: 'EMPLOYE', actif: true } });
+  if (nb > 0) {
+    throw new HttpError(409, `Impossible de supprimer « ${dep.nom} » : ${nb} employé${nb > 1 ? 's' : ''} y ${nb > 1 ? 'sont affectés' : 'est affecté'}. Réaffectez-les d'abord.`);
+  }
+
+  await prisma.departement.delete({ where: { id } });
+  return { id: dep.id, nom: dep.nom };
+}
+
+module.exports = { listDepartments, createDepartment, assignEmployees, updateDepartment, deleteDepartment };

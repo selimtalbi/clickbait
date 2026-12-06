@@ -37,6 +37,35 @@ function idDe(req) {
   return id;
 }
 
+// ---- US26 ----
+exports.get = handle((req) => service.getCampaign(entrepriseIdOf(req), idDe(req)));
+
+exports.update = handle(async (req) => {
+  const campagne = await service.updateCampaign(entrepriseIdOf(req), idDe(req), req.body ?? {});
+  await journaliser(req.user.id, 'CAMPAGNE_MODIFIEE');
+  return campagne;
+});
+
+// US27 : l'entreprise et l'identifiant viennent du jeton et de l'URL, jamais du corps.
+exports.remove = handle(async (req) => {
+  const resultat = await service.deleteCampaign(entrepriseIdOf(req), idDe(req));
+  await journaliser(req.user.id, 'CAMPAGNE_SUPPRIMEE');
+  return resultat;
+});
+
+// US28 : la date vient du corps, mais l'entreprise vient toujours du jeton.
+exports.programmer = handle(async (req) => {
+  const campagne = await service.programmerCampagne(entrepriseIdOf(req), idDe(req), req.body ?? {});
+  await journaliser(req.user.id, 'CAMPAGNE_PROGRAMMEE');
+  return campagne;
+});
+
+exports.annulerProgrammation = handle(async (req) => {
+  const campagne = await service.annulerProgrammation(entrepriseIdOf(req), idDe(req));
+  await journaliser(req.user.id, 'CAMPAGNE_PROGRAMMATION_ANNULEE');
+  return campagne;
+});
+
 exports.apercuLancement = handle((req) => service.apercuLancement(idDe(req), entrepriseIdOf(req)));
 
 exports.lancer = handle(async (req) => {
@@ -70,5 +99,13 @@ async function clics(req, res, next) {
   } catch (e) { next(e); }
 }
 
+// US33 : classement des départements par taux de clic
+async function departementsVulnerables(req, res, next) {
+  try {
+    res.json(await service.departementsVulnerables(parseId(req), req.user.entrepriseId));
+  } catch (e) { next(e); }
+}
+
 exports.statistiques = statistiques;
 exports.clics = clics;
+exports.departementsVulnerables = departementsVulnerables;

@@ -15,12 +15,25 @@ export interface CampagneCreee {
   nombreCibles: number;
 }
 
+// US26 : réponse de GET /campagnes/:id (sert à pré-remplir le formulaire de modification)
+export interface CampagneDetail {
+  id: number;
+  nom: string;
+  statut: 'BROUILLON' | 'PROGRAMMEE' | 'EN_COURS' | 'TERMINEE';
+  modeleEmailId: number;
+  departementIds: number[];
+  nombreCibles: number;
+  dateProgrammation: string | null;
+  modifiable: boolean; // false dès que la campagne est lancée
+}
+
 export interface CampagneListee {
   id: number;
   nom: string;
   statut: 'BROUILLON' | 'PROGRAMMEE' | 'EN_COURS' | 'TERMINEE';
   creeLe: string;
   dateLancement: string | null;
+  dateProgrammation: string | null;
   modeleNom: string;
   nombreCibles: number;
 }
@@ -54,6 +67,29 @@ export class CampagneService {
 
   lister() {
     return this.http.get<CampagneListee[]>(this.api);
+  }
+
+  // US26 : une campagne, pour pré-remplir le formulaire
+  obtenir(id: number) {
+    return this.http.get<CampagneDetail>(`${this.api}/${id}`);
+  }
+
+  // US26 : enregistre les modifications d'une campagne non lancée
+  modifier(id: number, campagne: NouvelleCampagne) {
+    return this.http.patch<CampagneCreee>(`${this.api}/${id}`, campagne);
+  }
+
+  // US27 : les envois liés sont supprimés côté serveur avec la campagne.
+  supprimer(id: number) {
+    return this.http.delete<{ id: number }>(`${this.api}/${id}`);
+  }
+
+  programmer(id: number, dateProgrammation: string) {
+    return this.http.post<CampagneCreee & { dateProgrammation: string }>(`${this.api}/${id}/programmer`, { dateProgrammation });
+  }
+
+  annulerProgrammation(id: number) {
+    return this.http.delete<CampagneCreee>(`${this.api}/${id}/programmer`);
   }
   
   // US24 : combien d'employés vont recevoir l'email ?

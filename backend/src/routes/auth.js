@@ -14,6 +14,7 @@ router.post('/login', async (req, res) => {
     const user = await prisma.utilisateur.findUnique({ where: { email } });
     if (!user || !(await bcrypt.compare(password, user.motDePasse))){
       await journaliser(user?.id ?? null, 'CONNEXION_ECHEC');
+       if (!user || !user.actif || !(await bcrypt.compare(password, user.motDePasse))){
       return res.status(401).json({ message: 'Invalid credentials' });
     }
     const token = jwt.generate_token({

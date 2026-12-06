@@ -17,6 +17,8 @@ h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1; font-weight: 800; }
 .en_cours { background: var(--cb-yellow); color: var(--cb-text); }
 .terminee { background: var(--cb-mint); color: var(--cb-primary); }
 .card h2 { margin: 13px 0 8px; font-size: 23px; }
+.programmation-date { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px !important; color: var(--cb-primary) !important; font-size: 13px; font-weight: 700; }
+.programmation-date .material-symbols-outlined { font-size: 18px; }
 .actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 10px; }
 .results { background: var(--cb-surface-container); color: var(--cb-primary); }
 .results:hover { background: var(--cb-surface-high); }
@@ -29,6 +31,14 @@ h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1; font-weight: 800; }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (max-width: 720px) { .page { padding: 30px 20px; } .header, .card { align-items: stretch; flex-direction: column; } .new-button { width: fit-content; } .actions .results { width: 100%; } }
 /* ---------- US24 : lancer une campagne ---------- */
+/* US26 : modifier (brouillon) ou consulter les paramètres (campagne lancée) */
+.modifier { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 15px 22px; background: var(--cb-white); color: var(--cb-primary); box-shadow: inset 0 0 0 2px var(--cb-surface-high); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.modifier:hover { background: var(--cb-surface); }
+@media (max-width: 720px) { .actions .modifier { box-sizing: border-box; width: 100%; } }
+.supprimer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 15px 22px; background: var(--cb-coral-soft); color: #93000a; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.supprimer:hover { background: #ffd8d3; }
+.programmer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 15px 22px; background: var(--cb-surface-container); color: var(--cb-primary); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.programmer:hover { background: var(--cb-surface-high); }
 .lancer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 15px 22px; background: var(--cb-primary); color: var(--cb-on-primary); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .lancer:hover { background: var(--cb-primary-container); }
 .succes { margin-bottom: 20px; background: #d9f5e3; color: #0b5d2a; text-align: left; }
@@ -36,8 +46,11 @@ h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1; font-weight: 800; }
 .voile { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(0, 20, 28, .55); }
 .modal { width: min(440px, 100%); padding: 36px; border-radius: 40px; background: var(--cb-white); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
 .modal-icone { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 20px; background: var(--cb-surface-container); color: var(--cb-primary); }
+.modal-icone.danger { background: var(--cb-coral-soft); color: #93000a; }
 .modal h2 { margin: 18px 0 6px; font-size: 26px; }
 .modal p { margin: 0 0 12px; color: var(--cb-text-soft); line-height: 1.5; }
+.date-label { display: block; margin: 18px 0 7px; color: var(--cb-primary); font-size: 13px; font-weight: 700; text-align: left; }
+.modal input[type="datetime-local"] { box-sizing: border-box; width: 100%; border: 1px solid var(--cb-rail-border); border-radius: 14px; padding: 12px; color: var(--cb-text); font: inherit; }
 .modal-nom { font-weight: 700; color: var(--cb-primary) !important; }
 .modal-erreur { padding: 10px 14px; border-radius: 16px; background: var(--cb-coral-soft); color: #93000a !important; font-weight: 600; }
 .modal-actions { display: flex; gap: 12px; margin-top: 22px; }
@@ -45,5 +58,12 @@ h1 { margin: 12px 0 8px; font-size: 36px; line-height: 1; font-weight: 800; }
 .btn-annuler { background: var(--cb-surface-container); color: var(--cb-primary); }
 .btn-lancer { background: var(--cb-primary); color: var(--cb-on-primary); }
 .btn-lancer:hover:not(:disabled) { background: var(--cb-primary-container); }
+.btn-supprimer { background: var(--cb-coral); color: #fff; }
+.btn-supprimer:hover:not(:disabled) { background: var(--cb-coral-strong); }
 .modal-actions button:disabled { opacity: .5; cursor: not-allowed; }
-@media (max-width: 720px) { .actions { flex-direction: column; } .actions .lancer { width: 100%; } }
+@media (max-width: 720px) { .actions { flex-direction: column; } .actions .lancer, .actions .supprimer, .actions .programmer { width: 100%; } }
+
+/* Mobile : les boutons pleine largeur ne dépassent plus de la carte (padding inclus dans la largeur) */
+@media (max-width: 720px) { .actions .lancer, .actions .results, .actions .supprimer, .actions .programmer { box-sizing: border-box; } }
+/* Mobile : la fenêtre « Lancer la campagne » tient dans l'écran (le padding est compté dans la largeur) */
+@media (max-width: 560px) { .modal { box-sizing: border-box; padding: 28px 22px; } }
