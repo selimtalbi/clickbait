@@ -9,6 +9,7 @@
       <span class="metric"><span class="ms">history</span><b>{{ total() }}</b> {{ total() > 1 ? 'événements' : 'événement' }}</span>
     }
     <a class="btn-add" routerLink="/admin/entreprises"><span class="ms">domain</span>Entreprises</a>
+    <a class="btn-out" routerLink="/admin/stats"><span class="ms">monitoring</span>Statistiques</a>
     <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
   </div>
 </header>

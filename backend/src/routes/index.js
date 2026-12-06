@@ -13,6 +13,7 @@ router.use('/verification', require('./verification')); // US25 : route publique
 router.use('/ouverture', require('./ouverture')); // US32 : publique, le client mail charge le pixel sans connexion
 router.use('/employes', auth, requireRole('MANAGER'), require('./employes'));
 router.use('/admin/logs', auth, requireRole('ADMIN'), require('./journal'));
+router.use('/admin/stats', auth, requireRole('ADMIN'), require('./stats'));
 router.use('/managers', auth, requireRole('MANAGER'), require('./managers'));
 
 module.exports = router;
