@@ -44,3 +44,11 @@ input[type='checkbox'] { width: 20px; height: 20px; flex: none; accent-color: va
 .note-ok { background: rgba(189, 235, 211, 0.6); color: var(--cb-primary); }
 @keyframes pulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Mobile et tablette ---------- */
+@media (max-width: 560px) {
+  /* le nom prend la place disponible, l'étiquette du département passe dessous si besoin */
+  .row { flex-wrap: wrap; row-gap: 6px; padding: 12px 16px; }
+  .who { flex: 1 1 140px; }
+  .chip { margin-left: 78px; }
+}

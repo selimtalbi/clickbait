@@ -25,6 +25,10 @@ export class EntrepriseList implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
 
+  aConfirmer = signal<Entreprise | null>(null);
+  enCours = signal(false);
+  erreurAction = signal('');
+
   entreprises = signal<Entreprise[]>([]);
   page = signal(1);
   totalPages = signal(1);
@@ -72,5 +76,27 @@ export class EntrepriseList implements OnInit {
 
   formatDate(iso: string) {
     return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  
+  demander(e: Entreprise) { this.erreurAction.set(''); this.aConfirmer.set(e); }
+  annuler() { if (!this.enCours()) this.aConfirmer.set(null); }
+
+  confirmer() {
+    const e = this.aConfirmer();
+    if (!e) return;
+    const cible = e.statut === 'ACTIVE' ? 'SUSPENDUE' : 'ACTIVE';
+    this.enCours.set(true);
+    this.erreurAction.set('');
+    this.service.changerStatut(e.id, cible).subscribe({
+      next: (r) => {
+        this.entreprises.update((l) => l.map((x) => (x.id === e.id ? { ...x, statut: r.statut } : x)));
+        this.enCours.set(false);
+        this.aConfirmer.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.enCours.set(false);
+        this.erreurAction.set(err.error?.message ?? "L'action a échoué. Réessayez.");
+      },
+    });
   }
 }

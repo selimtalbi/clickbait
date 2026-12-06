@@ -255,3 +255,75 @@ main {
     padding: 3rem;
   }
 }
+
+/* ---------- Mobile, tablette et écrans tactiles : bouton ☰ + barre latérale en tiroir ----------
+   Au-dessus de 1024 px avec une souris, rien ne change (barre latérale au survol). */
+.topbar { display: none; }
+
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .topbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 12px;
+    background: var(--cb-rail);
+    border-bottom: 1px solid var(--cb-rail-border);
+  }
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--cb-surface-high);
+    color: var(--cb-primary);
+    cursor: pointer;
+  }
+  .menu-btn .material-symbols-outlined { font-size: 26px; }
+  .topbar-logo { width: 32px; height: 32px; border-radius: 10px; object-fit: contain; }
+  .topbar-title {
+    font-family: var(--cb-font-title);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cb-primary);
+  }
+
+  /* la barre latérale devient un tiroir : cachée, elle glisse depuis la gauche, avec les libellés */
+  .rail,
+  .rail:hover,
+  .rail:focus-within {
+    width: min(290px, 85vw);
+    box-shadow: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.28s ease-out, visibility 0s linear 0.28s;
+  }
+  .rail.ouvert,
+  .rail.ouvert:hover,
+  .rail.ouvert:focus-within {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: 12px 0 32px rgba(15, 76, 92, 0.18);
+    transition: transform 0.28s ease-out, visibility 0s;
+  }
+  .rail :is(.label, .brand-text, .profile-text) { opacity: 1; }
+
+  .rail:hover ~ .scrim,
+  .rail:focus-within ~ .scrim { opacity: 0; pointer-events: none; }
+  .rail.ouvert ~ .scrim { opacity: 1; pointer-events: auto; }
+
+  .content { padding-left: 0; padding-top: 56px; }
+  main { padding: 1.25rem 1rem; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  main { padding: 1.75rem 1.5rem; }
+}

@@ -42,3 +42,22 @@ input.bad { box-shadow: 0 0 0 2px #ba1a1a; }
 
 @keyframes pulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* US12 / US13 : boutons d'action + boîtes de dialogue */
+.icon-btn { width: 2.5rem; height: 2.5rem; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--cb-surface-container); color: var(--cb-primary); cursor: pointer; transition: background 0.2s; }
+.icon-btn:hover { background: var(--cb-mint); }
+.icon-btn .material-symbols-outlined { font-size: 20px; }
+.icon-danger { background: rgba(255, 105, 87, 0.15); color: #93000a; }
+.icon-danger:hover { background: rgba(255, 105, 87, 0.3); }
+.icon-btn:focus-visible { outline: 3px solid var(--cb-primary-container); outline-offset: 2px; }
+
+.dlg { width: min(32rem, calc(100vw - 2rem)); padding: 0; border: 0; border-radius: 2rem; background: var(--cb-white); color: var(--cb-text); box-shadow: 0 24px 60px rgba(15, 76, 92, 0.25); }
+.dlg::backdrop { background: rgba(0, 52, 65, 0.4); backdrop-filter: blur(2px); }
+.dlg-body { display: flex; flex-direction: column; gap: 14px; padding: 1.75rem; }
+.dlg-body .note { margin: 0; }
+.dlg .btn { margin-top: 0; }
+.dlg .btn-soft { margin: 0; height: 3rem; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.btn-danger { background: #ba1a1a; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #93000a; }
+.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }

@@ -35,3 +35,16 @@ exports.list = handle((req) => {
 
 exports.all = handle((req) => service.listAllEmployees(entrepriseIdOf(req)));
 exports.create = handle((req) => service.createEmployee(entrepriseIdOf(req), req.body), 201, 'EMPLOYE_CREE');
+exports.create = handle((req) => service.createEmployee(entrepriseIdOf(req), req.body), 201);
+
+exports.update = handle(async (req) => { // US17
+  const e = await service.updateEmployee(entrepriseIdOf(req), Number(req.params.id), req.body);
+  await journaliser(req.user.id, `Modification de l'employé ${e.email}`);
+  return e;
+});
+
+exports.remove = handle(async (req) => { // US18
+  const e = await service.deleteEmployee(entrepriseIdOf(req), Number(req.params.id));
+  await journaliser(req.user.id, `Suppression de l'employé ${e.email}`);
+  return { message: 'Employé supprimé.' };
+});

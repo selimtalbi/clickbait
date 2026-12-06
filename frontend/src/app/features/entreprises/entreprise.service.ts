@@ -51,4 +51,7 @@ export class EntrepriseService {
   modifier(id: number, data: { nom: string; secteur: string }) {
     return this.http.put<Omit<Entreprise, 'nombreEmployes'>>(`${this.url}/${id}`, data);
   }
+  changerStatut(id: number, statut: 'ACTIVE' | 'SUSPENDUE') {
+    return this.http.patch<Omit<Entreprise, 'nombreEmployes'>>(`${this.url}/${id}/statut`, { statut });
+  }
 }

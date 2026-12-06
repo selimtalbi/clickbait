@@ -10,6 +10,7 @@
     }
     <a class="btn-add" routerLink="/admin/entreprises/nouvelle"><span class="ms">add_business</span>Nouvelle entreprise</a>
     <a class="btn-out" routerLink="/admin/journal"><span class="ms">history</span>Journal</a>
+    <a class="btn-out" routerLink="/admin/stats"><span class="ms">monitoring</span>Statistiques</a>
     <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
   </div>
 </header>
@@ -53,7 +54,15 @@
           <span class="label">Créée le</span>
           <span class="val">{{ formatDate(e.dateCreation) }}</span>
         </div>
-        <a class="edit" [routerLink]="['/admin/entreprises', e.id, 'modifier']" [attr.aria-label]="'Modifier ' + e.nom"><span class="ms">edit</span></a>
+        <div class="acts">
+          <button type="button" class="tog" [class.on]="e.statut === 'SUSPENDUE'"
+                  [attr.aria-label]="(e.statut === 'ACTIVE' ? 'Désactiver ' : 'Réactiver ') + e.nom"
+                  [title]="e.statut === 'ACTIVE' ? 'Désactiver' : 'Réactiver'"
+                  (click)="demander(e)">
+            <span class="ms">{{ e.statut === 'ACTIVE' ? 'block' : 'check_circle' }}</span>
+          </button>
+          <a class="edit" [routerLink]="['/admin/entreprises', e.id, 'modifier']" [attr.aria-label]="'Modifier ' + e.nom"><span class="ms">edit</span></a>
+        </div>
       </li>
     }
   </ul>
@@ -69,4 +78,24 @@
       <button type="button" class="pg-nav" [disabled]="page() >= totalPages()" (click)="charger(page() + 1)">Suivant<span class="ms">arrow_forward</span></button>
     </div>
   </nav>
+}
+
+@if (aConfirmer(); as c) {
+  <div class="overlay" (click)="annuler()">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" (click)="$event.stopPropagation()">
+      <h2 id="dlg-title">{{ c.statut === 'ACTIVE' ? 'Désactiver' : 'Réactiver' }} « {{ c.nom }} » ?</h2>
+      <p>
+        {{ c.statut === 'ACTIVE'
+          ? "Ses utilisateurs ne pourront plus se connecter. Aucune donnée n'est supprimée."
+          : 'Ses utilisateurs retrouveront immédiatement leur accès.' }}
+      </p>
+      @if (erreurAction()) { <p class="pod pod-coral" role="alert"><span class="ms">error</span>{{ erreurAction() }}</p> }
+      <div class="dlg-actions">
+        <button type="button" class="btn-out" (click)="annuler()" [disabled]="enCours()">Annuler</button>
+        <button type="button" class="btn-add" (click)="confirmer()" [disabled]="enCours()">
+          {{ enCours() ? 'Patientez…' : (c.statut === 'ACTIVE' ? 'Désactiver' : 'Réactiver') }}
+        </button>
+      </div>
+    </div>
+  </div>
 }

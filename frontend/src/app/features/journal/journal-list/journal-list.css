@@ -14,6 +14,7 @@ h1{font-size:2.25rem;font-weight:800;margin-top:.75rem}
 .btn-add:hover{background:var(--coral-d);transform:translateY(-2px)}
 .btn-out{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;height:3rem;padding:0 1.4rem;border:2px solid rgba(15,76,92,.2);border-radius:9999px;background:transparent;color:var(--teal);font:700 .875rem 'Plus Jakarta Sans';cursor:pointer;transition:background .2s}
 .btn-out:hover{background:rgba(15,76,92,.08)}
+a.btn-out{text-decoration:none}
 
 .list{display:flex;flex-direction:column;gap:1rem;list-style:none;margin:0 0 2rem;padding:0}
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1.25rem;min-height:84px;padding:1.1rem 1.75rem;background:#fff;border-radius:2rem;box-shadow:0 2px 10px rgba(15,76,92,.06);transition:box-shadow .2s}
@@ -51,6 +52,19 @@ h1{font-size:2.25rem;font-weight:800;margin-top:.75rem}
 .pg-num:hover{background:var(--mid)}.pg-num.on{background:var(--teal);color:#fff}
 .gap{padding:0 .25rem;color:var(--out)}
 :is(a,button):focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem}
+.tab{display:inline-flex;align-items:center;gap:.5rem;height:2.75rem;padding:0 1.25rem;border:0;border-radius:9999px;background:var(--mid);color:var(--teal);font:700 .875rem 'Plus Jakarta Sans';cursor:pointer;transition:background .2s}
+.tab:hover{background:var(--high)}
+.tab.on{background:var(--teal);color:#fff}
+
+.filtres{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem;margin-bottom:1.5rem}
+.f{display:flex;flex-direction:column;gap:.3rem}
+.f input{height:3rem;padding:0 1rem;border:2px solid rgba(15,76,92,.15);border-radius:9999px;background:#fff;color:#1e1b17;font:500 .875rem 'Plus Jakarta Sans',system-ui,sans-serif;min-width:11rem}
+.f input:focus{outline:3px solid var(--teal);outline-offset:1px}
+.filtres+.pod{margin-bottom:1.25rem}
+.row.echec{box-shadow:inset 5px 0 0 var(--coral),0 2px 10px rgba(15,76,92,.06)}
+.empty .btn-out{margin-top:.5rem}
 
 @keyframes pulse{50%{opacity:.35}}@keyframes shimmer{to{background-position:-200% 0}}
 @media (max-width:900px){.row{grid-template-columns:1fr 1fr;padding:1.25rem}.id{grid-column:1/-1}.pager{justify-content:center}}

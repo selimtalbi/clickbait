@@ -85,4 +85,63 @@ async function createEmployee(entrepriseId, body = {}) {
   }
 }
 
-module.exports = { listEmployees, listAllEmployees, createEmployee };
+// Retrouve un employé ACTIF de CETTE entreprise (jamais celui d'une autre)
+async function trouverEmploye(entrepriseId, id) {
+  if (!Number.isInteger(id)) throw new HttpError(400, "L'identifiant est invalide.");
+  const e = await prisma.utilisateur.findFirst({
+    where: { id, entrepriseId, role: 'EMPLOYE', actif: true },
+    select: { id: true, prenom: true, nom: true, email: true },
+  });
+  if (!e) throw new HttpError(404, 'Employé introuvable.');
+  return e;
+}
+
+// US17 : modifie nom, prénom, e-mail et département d'un employé
+async function updateEmployee(entrepriseId, id, body = {}) {
+  await trouverEmploye(entrepriseId, id);
+
+  const prenom = clean(body.prenom);
+  const nom = clean(body.nom);
+  const email = clean(body.email).toLowerCase();
+  if (!prenom) throw new HttpError(400, 'Le prénom est obligatoire.');
+  if (!nom) throw new HttpError(400, 'Le nom est obligatoire.');
+  if (prenom.length > 100 || nom.length > 100) throw new HttpError(400, 'Le prénom et le nom sont limités à 100 caractères.');
+  if (!EMAIL_REGEX.test(email) || email.length > 255) throw new HttpError(400, "L'adresse e-mail est invalide.");
+
+  const data = { prenom, nom, email };
+  if (body.departementId !== undefined) { // absent = inchangé ; null ou '' = retiré du département
+    const departementId = body.departementId === null || body.departementId === '' ? null : Number(body.departementId);
+    if (departementId !== null) {
+      const dep = Number.isInteger(departementId)
+        ? await prisma.departement.findFirst({ where: { id: departementId, entrepriseId }, select: { id: true } })
+        : null;
+      if (!dep) throw new HttpError(404, 'Département introuvable.');
+    }
+    data.departementId = departementId;
+  }
+
+  // Critère 2 : e-mail unique sur toute la plateforme, hors l'employé lui-même
+  const existant = await prisma.utilisateur.findFirst({
+    where: { id: { not: id }, email: { equals: email, mode: 'insensitive' } }, select: { id: true },
+  });
+  if (existant) throw new HttpError(409, 'Cette adresse e-mail est déjà utilisée.');
+
+  try {
+    return format(await prisma.utilisateur.update({ where: { id }, data, select }));
+  } catch (err) {
+    if (err.code === 'P2002') throw new HttpError(409, 'Cette adresse e-mail est déjà utilisée.');
+    throw err;
+  }
+}
+
+// US18 : suppression logique (actif = false)
+//  - il ne peut plus se connecter (le login refuse les comptes inactifs)
+//  - il est exclu des campagnes futures (les envois ne ciblent que les actifs)
+//  - ses résultats passés restent dans les statistiques (ses envois ne sont pas supprimés)
+async function deleteEmployee(entrepriseId, id) {
+  const e = await trouverEmploye(entrepriseId, id);
+  await prisma.utilisateur.update({ where: { id }, data: { actif: false } });
+  return e;
+}
+
+module.exports = { listEmployees, listAllEmployees, createEmployee, updateEmployee, deleteEmployee };

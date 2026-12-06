@@ -25,3 +25,14 @@ exports.list = handle((req) => service.listDepartments(entrepriseIdOf(req)));
 exports.create = handle((req) => service.createDepartment(entrepriseIdOf(req), req.body?.nom), 201, 'DEPARTEMENT_CREE');
 exports.assign = handle((req) =>
   service.assignEmployees(entrepriseIdOf(req), Number(req.params.id), req.body?.employeIds), 200, 'DEPARTEMENT_AFFECTATION');
+
+exports.update = handle(async (req) => {
+  const dep = await service.updateDepartment(entrepriseIdOf(req), Number(req.params.id), req.body?.nom); // US12
+  await journaliser(req.user.id, `Modification du département « ${dep.nom} »`);
+  return dep;
+});
+exports.remove = handle(async (req) => { // US13
+  const dep = await service.deleteDepartment(entrepriseIdOf(req), Number(req.params.id));
+  await journaliser(req.user.id, `Suppression du département « ${dep.nom} »`);
+  return { message: 'Département supprimé.' };
+});

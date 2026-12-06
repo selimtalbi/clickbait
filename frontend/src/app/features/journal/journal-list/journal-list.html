@@ -9,9 +9,48 @@
       <span class="metric"><span class="ms">history</span><b>{{ total() }}</b> {{ total() > 1 ? 'événements' : 'événement' }}</span>
     }
     <a class="btn-add" routerLink="/admin/entreprises"><span class="ms">domain</span>Entreprises</a>
+    <a class="btn-out" routerLink="/admin/stats"><span class="ms">monitoring</span>Statistiques</a>
     <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
   </div>
 </header>
+
+<div class="tabs" role="tablist" aria-label="Vue du journal">
+  <button type="button" role="tab" class="tab" [class.on]="vue() === 'tout'" [attr.aria-selected]="vue() === 'tout'" (click)="changerVue('tout')">
+    <span class="ms">history</span>Tous les événements
+  </button>
+  <button type="button" role="tab" class="tab" [class.on]="vue() === 'connexions'" [attr.aria-selected]="vue() === 'connexions'" (click)="changerVue('connexions')">
+    <span class="ms">login</span>Connexions
+  </button>
+</div>
+
+<form class="filtres" (submit)="appliquer($event)">
+  @if (vue() === 'tout') {
+    <label class="f">
+      <span class="label">Mot-clé</span>
+      <input type="search" placeholder="Action ou email…" [value]="q()" (input)="q.set(val($event))" />
+    </label>
+  } @else {
+    <label class="f">
+      <span class="label">Utilisateur</span>
+      <input type="search" placeholder="Email de l'utilisateur" [value]="utilisateur()" (input)="utilisateur.set(val($event))" />
+    </label>
+  }
+  <label class="f">
+    <span class="label">Du</span>
+    <input type="date" [value]="dateDebut()" (input)="dateDebut.set(val($event))" />
+  </label>
+  <label class="f">
+    <span class="label">Au</span>
+    <input type="date" [value]="dateFin()" (input)="dateFin.set(val($event))" />
+  </label>
+  <button type="submit" class="btn-add"><span class="ms">search</span>Filtrer</button>
+  @if (filtresActifs()) {
+    <button type="button" class="btn-out" (click)="reinitialiser()"><span class="ms">close</span>Réinitialiser</button>
+  }
+</form>
+@if (filtreErreur()) {
+  <p class="pod pod-coral" role="alert"><span class="ms">error</span>{{ filtreErreur() }}</p>
+}
 
 @if (chargement()) {
   <div class="list" aria-busy="true" aria-live="polite">
@@ -24,14 +63,21 @@
   </div>
 } @else if (logs().length === 0) {
   <div class="empty">
-    <span class="ms">history</span>
-    <h2>Aucun événement pour le moment</h2>
-    <p>Les connexions et actions apparaîtront ici.</p>
+    @if (filtresActifs()) {
+      <span class="ms">search_off</span>
+      <h2>Aucun log ne correspond</h2>
+      <p>Aucun événement ne correspond à vos critères de recherche.</p>
+      <button type="button" class="btn-out" (click)="reinitialiser()">Réinitialiser les filtres</button>
+    } @else {
+      <span class="ms">history</span>
+      <h2>Aucun événement pour le moment</h2>
+      <p>Les connexions et actions apparaîtront ici.</p>
+    }
   </div>
 } @else {
   <ul class="list">
     @for (l of logs(); track l.id; let i = $index) {
-      <li class="row">
+      <li class="row" [class.echec]="vue() === 'connexions' && l.action === 'CONNEXION_ECHEC'">
         <div class="id">
           <span [class]="'avatar c' + (i % 4)">{{ initiale(l.email) }}</span>
           <div class="who">
@@ -39,12 +85,21 @@
             @if (l.role) { <span class="sector">{{ l.role }}</span> }
           </div>
         </div>
-        <div class="cell">
-          <span class="label">Action</span>
-          <span class="act" [class]="'act ' + info(l.action).ton">
-            <span class="ms">{{ info(l.action).icon }}</span>{{ info(l.action).label }}
-          </span>
-        </div>
+        @if (vue() === 'connexions') {
+          <div class="cell">
+            <span class="label">Résultat</span>
+            <span class="act" [class]="'act ' + (l.action === 'CONNEXION' ? 'ok' : 'bad')">
+              <span class="ms">{{ l.action === 'CONNEXION' ? 'check_circle' : 'gpp_bad' }}</span>{{ l.action === 'CONNEXION' ? 'Succès' : 'Échec' }}
+            </span>
+          </div>
+        } @else {
+          <div class="cell">
+            <span class="label">Action</span>
+            <span class="act" [class]="'act ' + info(l.action).ton">
+              <span class="ms">{{ info(l.action).icon }}</span>{{ info(l.action).label }}
+            </span>
+          </div>
+        }
         <div class="cell">
           <span class="label">Date</span>
           <span class="val">{{ jour(l.date) }}</span>

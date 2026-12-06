@@ -63,6 +63,12 @@ export const routes: Routes = [
       import('./features/journal/journal-list/journal-list').then(m => m.JournalList),
   },
   {
+    path: 'admin/stats',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/stats/admin-stats').then(m => m.AdminStats),
+  },
+  {
     path: 'manager',
     component: ManagerLayout,
     canActivate: [roleGuard('MANAGER')],
@@ -70,11 +76,13 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
       { path: 'modeles', component: Modeles }, // US21
       { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
+      { path: 'campagnes/:id/modifier', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US26
       { path: 'campagnes', component: Campagnes }, // US23
       { path: 'campagnes/:id/resultats', component: Resultats },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
       { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },
+      { path: 'managers', loadComponent: () => import('./features/manager/managers/managers').then(m => m.Managers) }, 
       profilRoute, // /manager/profile et /manager/profile/mot-de-passe
     ],
   },

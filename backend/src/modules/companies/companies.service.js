@@ -133,4 +133,16 @@ async function updateCompany(id, { nom, secteur }) {
   }
 }
 
-module.exports = { createCompany, listCompanies, getCompany, updateCompany, ValidationError };
+async function setCompanyStatus(id, statut) {
+  if (!['ACTIVE', 'SUSPENDUE'].includes(statut)) {
+    throw new ValidationError(400, 'Statut invalide.');
+  }
+  try {
+    return await prisma.entreprise.update({ where: { id }, data: { statut }, select: SELECT_ENTREPRISE });
+  } catch (err) {
+    if (err.code === 'P2025') throw new ValidationError(404, 'Entreprise introuvable.');
+    throw err;
+  }
+}
+
+module.exports = { createCompany, listCompanies, getCompany, updateCompany, setCompanyStatus, ValidationError };
