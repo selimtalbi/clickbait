@@ -80,6 +80,7 @@ export const routes: Routes = [
       { path: 'campagnes/evolution', loadComponent: () => import('./features/manager/campagnes/evolution').then(m => m.Evolution) }, // US34
       { path: 'campagnes', component: Campagnes }, // US23
       { path: 'campagnes/:id/resultats', component: Resultats },
+      { path: 'rapports', loadComponent: () => import('./features/manager/rapports/rapports').then(m => m.Rapports) },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
       { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },

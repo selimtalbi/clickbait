@@ -560,4 +560,4 @@ async function departementsVulnerables(campagneId, entrepriseId) {
   });
 }
 
-module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, clics, departementsVulnerables };
+module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, evolution, terminerCampagne, clics, departementsVulnerables };

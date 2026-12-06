@@ -63,6 +63,10 @@ export class CampagneService {
   private http = inject(HttpClient);
   private api = 'http://localhost:3000/api/campagnes';
 
+  telechargerRapport() {
+    return this.http.get('http://localhost:3000/api/rapports/pdf', { responseType: 'blob' });
+  }
+
   evolution() { return this.http.get<CampagneEvolution[]>(`${this.api}/evolution`); }
 
   terminer(id: number) { return this.http.post<{ id: number; nom: string; statut: 'TERMINEE' }>(`${this.api}/${id}/terminer`, {}); }
