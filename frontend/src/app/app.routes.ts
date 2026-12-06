@@ -60,6 +60,7 @@ export const routes: Routes = [
       { path: 'modeles', component: Modeles }, // US21
       { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
       { path: 'campagnes/:id/modifier', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US26
+      { path: 'campagnes/evolution', loadComponent: () => import('./features/manager/campagnes/evolution').then(m => m.Evolution) }, // US34
       { path: 'campagnes', component: Campagnes }, // US23
       { path: 'campagnes/:id/resultats', component: Resultats },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },

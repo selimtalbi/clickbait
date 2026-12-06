@@ -30,6 +30,14 @@ exports.list = handle(async (req) =>
 );
 
 
+exports.evolution = handle((req) => service.evolution(entrepriseIdOf(req)));
+
+exports.terminer = handle(async (req) => {
+  const campagne = await service.terminerCampagne(entrepriseIdOf(req), idDe(req));
+  await journaliser(req.user.id, 'CAMPAGNE_TERMINEE');
+  return campagne;
+});
+
 // ---- US24 ----
 function idDe(req) {
   const id = Number(req.params.id);
