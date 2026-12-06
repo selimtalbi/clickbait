@@ -39,6 +39,9 @@ export class Login {
           this.router.navigate([this.authService.homeFor(res.role)]);
         },
         error:(err) => {
+          this.error = err.status === 403 && err.error?.message
+            ? err.error.message
+            : 'Invalid Credentials';
           this.invalide = true ;
           this.cdr.detectChanges();// Force Angular UI refresh after HTTP error
         }

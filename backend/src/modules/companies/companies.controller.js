@@ -73,3 +73,19 @@ exports.update = async (req, res) => {
     return res.status(500).json({ message: 'Erreur serveur.' });
   }
 };
+exports.changeStatus = async (req, res) => {
+  try {
+    const id = parseId(req, res);
+    if (id === null) return;
+    const entreprise = await service.setCompanyStatus(id, req.body?.statut);
+    await journaliser(
+      req.user.id,
+      entreprise.statut === 'SUSPENDUE' ? 'ENTREPRISE_SUSPENDUE' : 'ENTREPRISE_REACTIVEE'
+    );
+    return res.status(200).json(entreprise);
+  } catch (err) {
+    if (err instanceof service.ValidationError) return res.status(err.status).json({ message: err.message });
+    console.error(err);
+    return res.status(500).json({ message: 'Erreur serveur.' });
+  }
+};
