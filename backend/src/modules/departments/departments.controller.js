@@ -25,7 +25,6 @@ exports.list = handle((req) => service.listDepartments(entrepriseIdOf(req)));
 exports.create = handle((req) => service.createDepartment(entrepriseIdOf(req), req.body?.nom), 201, 'DEPARTEMENT_CREE');
 exports.assign = handle((req) =>
   service.assignEmployees(entrepriseIdOf(req), Number(req.params.id), req.body?.employeIds), 200, 'DEPARTEMENT_AFFECTATION');
-  service.assignEmployees(entrepriseIdOf(req), Number(req.params.id), req.body?.employeIds));
 
 exports.update = handle(async (req) => {
   const dep = await service.updateDepartment(entrepriseIdOf(req), Number(req.params.id), req.body?.nom); // US12

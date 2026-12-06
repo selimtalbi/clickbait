@@ -50,6 +50,17 @@ a.btn-out{text-decoration:none}
 .gap{padding:0 .25rem;color:var(--out)}
 :is(a,button):focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 
+.acts{display:flex;gap:.5rem}
+.tog{display:grid;place-items:center;width:2.5rem;height:2.5rem;border:0;border-radius:50%;background:var(--mid);color:var(--coral-d);cursor:pointer;transition:background .2s}
+.tog:hover{background:var(--high)}
+.tog.on{background:var(--mint);color:var(--primary)}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:1rem;background:rgba(0,52,65,.45);z-index:50}
+.dialog{width:min(28rem,100%);padding:2rem;border-radius:2rem;background:#fff;box-shadow:0 24px 60px rgba(0,52,65,.25)}
+.dialog h2{font-size:1.4rem}
+.dialog p{color:var(--var);line-height:1.5;margin:.75rem 0 1.25rem}
+.dlg-actions{display:flex;justify-content:flex-end;gap:.75rem}
+.dlg-actions button:disabled{opacity:.6;cursor:not-allowed}
+
 @keyframes pulse{50%{opacity:.35}}@keyframes shimmer{to{background-position:-200% 0}}
 @media (max-width:900px){.row{grid-template-columns:1fr 1fr;padding:1.25rem}.id{grid-column:1/-1}.pager{justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
