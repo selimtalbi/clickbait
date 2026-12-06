@@ -43,4 +43,15 @@ export class EntrepriseService {
   lister(page: number) {
     return this.http.get<PageEntreprises>(this.url, { params: { page } });
   }
+  
+  obtenir(id: number) {
+    return this.http.get<Omit<Entreprise, 'nombreEmployes'>>(`${this.url}/${id}`);
+  }
+
+  modifier(id: number, data: { nom: string; secteur: string }) {
+    return this.http.put<Omit<Entreprise, 'nombreEmployes'>>(`${this.url}/${id}`, data);
+  }
+  changerStatut(id: number, statut: 'ACTIVE' | 'SUSPENDUE') {
+    return this.http.patch<Omit<Entreprise, 'nombreEmployes'>>(`${this.url}/${id}/statut`, { statut });
+  }
 }

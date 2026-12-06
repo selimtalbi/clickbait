@@ -3,6 +3,7 @@ const jwt = require('../utils/jwt');
 const prisma = require('../lib/prisma');
 const bcrypt = require('bcryptjs');
 const authMiddleware = require('../middleware/auth');
+const { journaliser } = require('../utils/journal');
 
 router.post('/login', async (req, res) => {
   try {
@@ -11,12 +12,24 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ message: 'Email et mot de passe requis' });
     }
     const user = await prisma.utilisateur.findUnique({ where: { email } });
-    if (!user || !(await bcrypt.compare(password, user.motDePasse))){
+    if (!user || !user.actif || !(await bcrypt.compare(password, user.motDePasse))) {
+      await journaliser(user?.id ?? null, 'CONNEXION_ECHEC');
       return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    if (user.entrepriseId) {
+      const entreprise = await prisma.entreprise.findUnique({
+        where: { id: user.entrepriseId },
+        select: { statut: true },
+      });
+      if (entreprise?.statut === 'SUSPENDUE') {
+        await journaliser(user.id, 'CONNEXION_ECHEC');
+        return res.status(403).json({ message: 'Compte entreprise suspendu' });
+      }
     }
     const token = jwt.generate_token({
       id: user.id, email: user.email, role: user.role, entrepriseId: user.entrepriseId,
     });
+    await journaliser(user.id, 'CONNEXION');
     res.json({ role: user.role, token: token });
   } catch (error) {
     console.error('LOGIN ERROR:', error);

@@ -10,9 +10,16 @@
 </header>
 
 <div class="tools">
-  <div class="search">
-    <span class="material-symbols-outlined">search</span>
-    <input type="search" placeholder="Rechercher un nom ou un e-mail" aria-label="Rechercher un employé" [value]="q()" (input)="recherche($any($event.target).value)" />
+  <div class="search-row">
+    <div class="search">
+      <span class="material-symbols-outlined">search</span>
+      <input type="search" placeholder="Rechercher un nom ou un e-mail" aria-label="Rechercher un employé" [value]="saisie()" (input)="recherche($any($event.target).value)" />
+    </div>
+    @if (filtreActif()) {
+      <button type="button" class="btn btn-soft" (click)="reinitialiser()">
+        <span class="material-symbols-outlined">filter_alt_off</span>Réinitialiser les filtres
+      </button>
+    }
   </div>
   <div class="pills" role="group" aria-label="Filtrer par département">
     <button type="button" class="pill" [class.on]="filtre() === null" (click)="choisirFiltre(null)">Tous</button>
@@ -22,6 +29,8 @@
     <button type="button" class="pill" [class.on]="filtre() === 'none'" (click)="choisirFiltre('none')">Sans département</button>
   </div>
 </div>
+
+@if (succes()) { <p class="note note-ok" role="status">{{ succes() }}</p> }
 
 @if (chargement()) {
   <div class="list" aria-busy="true" aria-live="polite">
@@ -50,6 +59,12 @@
         <span [class]="'avatar c' + (e.id % 4)">{{ initiales(e) }}</span>
         <div class="who"><strong>{{ e.prenom }} {{ e.nom }}</strong><small>{{ e.email }}</small></div>
         <span class="chip" [class.none]="!e.departementNom">{{ e.departementNom ?? 'Sans département' }}</span>
+        <button type="button" class="icon-btn" (click)="ouvrirModif(e)" [attr.aria-label]="'Modifier ' + e.prenom + ' ' + e.nom" title="Modifier">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button type="button" class="icon-btn icon-danger" (click)="demanderSuppression(e)" [attr.aria-label]="'Supprimer ' + e.prenom + ' ' + e.nom" title="Supprimer">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
       </li>
     }
   </ul>
@@ -115,4 +130,49 @@
       </div>
     </form>
   }
+</dialog>
+
+<!-- US17 : modifier un employé -->
+<dialog #dlgModif class="dlg" aria-labelledby="modif-titre">
+  <form class="dlg-body" [formGroup]="formModif" (ngSubmit)="enregistrerModif()" novalidate>
+    <h2 id="modif-titre">Modifier l'employé</h2>
+    <div class="two">
+      <label class="field"><span class="label">Prénom *</span>
+        <input type="text" formControlName="prenom" autocomplete="off" [class.bad]="formModif.controls.prenom.invalid && formModif.controls.prenom.touched" />
+        @if (formModif.controls.prenom.invalid && formModif.controls.prenom.touched) { <small class="err">Le prénom est obligatoire.</small> }
+      </label>
+      <label class="field"><span class="label">Nom *</span>
+        <input type="text" formControlName="nom" autocomplete="off" [class.bad]="formModif.controls.nom.invalid && formModif.controls.nom.touched" />
+        @if (formModif.controls.nom.invalid && formModif.controls.nom.touched) { <small class="err">Le nom est obligatoire.</small> }
+      </label>
+    </div>
+    <label class="field"><span class="label">Adresse e-mail *</span>
+      <input type="email" formControlName="email" autocomplete="off" [class.bad]="formModif.controls.email.invalid && formModif.controls.email.touched" />
+      @if (formModif.controls.email.invalid && formModif.controls.email.touched) { <small class="err">Saisissez une adresse e-mail valide.</small> }
+    </label>
+    <label class="field"><span class="label">Département</span>
+      <select formControlName="departementId">
+        <option value="">Aucun</option>
+        @for (d of departements(); track d.id) { <option [value]="d.id">{{ d.nom }}</option> }
+      </select>
+    </label>
+    @if (erreurModif()) { <p class="note note-error" role="alert">{{ erreurModif() }}</p> }
+    <div class="actions">
+      <button type="button" class="btn btn-soft" (click)="fermerModif()">Annuler</button>
+      <button type="submit" class="btn btn-main" [disabled]="envoiModif()">{{ envoiModif() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- US18 : confirmation de suppression -->
+<dialog #dlgSuppr class="dlg" aria-labelledby="suppr-titre">
+  <div class="dlg-body">
+    <h2 id="suppr-titre">Supprimer cet employé ?</h2>
+    <p class="lead"><strong>{{ aSupprimer()?.prenom }} {{ aSupprimer()?.nom }}</strong> ne pourra plus se connecter et ne recevra plus de simulations. Ses résultats passés restent comptabilisés dans les statistiques.</p>
+    @if (erreurSuppr()) { <p class="note note-error" role="alert">{{ erreurSuppr() }}</p> }
+    <div class="actions">
+      <button type="button" class="btn btn-soft" (click)="annulerSuppression()">Annuler</button>
+      <button type="button" class="btn btn-danger" (click)="confirmerSuppression()" [disabled]="envoiSuppr()">{{ envoiSuppr() ? 'Suppression…' : 'Supprimer' }}</button>
+    </div>
+  </div>
 </dialog>

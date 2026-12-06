@@ -508,4 +508,56 @@ async function clics(campagneId, entrepriseId, tri, ordre) {
   return lignes;
 }
 
-module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, evolution, terminerCampagne, calculerTauxClic, clics };
+// US33 : départements classés du plus au moins vulnérable pour UNE campagne.
+// Taux = piégés du département ÷ emails envoyés au département (mêmes définitions que US29/US30).
+// Les employés supprimés (US18) restent comptés : leurs résultats passés font partie des statistiques.
+async function departementsVulnerables(campagneId, entrepriseId) {
+  await campagneDeLEntreprise(campagneId, entrepriseId);
+
+  const [departements, envois] = await Promise.all([
+    prisma.departement.findMany({ where: { entrepriseId }, select: { id: true, nom: true } }),
+    prisma.envoi.findMany({
+      where: envoyesWhere(campagneId),
+      select: { clique: true, utilisateur: { select: { departementId: true } } },
+    }),
+  ]);
+
+  // un seul passage : clé = id du département (null = employé sans département)
+  const cumul = new Map();
+  for (const e of envois) {
+    const cle = e.utilisateur.departementId ?? null;
+    const c = cumul.get(cle) ?? { envoyes: 0, pieges: 0 };
+    c.envoyes += 1;
+    if (e.clique) c.pieges += 1;
+    cumul.set(cle, c);
+  }
+
+  const lignes = departements.map((d) => ({ departementId: d.id, nom: d.nom, ...(cumul.get(d.id) ?? { envoyes: 0, pieges: 0 }) }));
+  if (cumul.has(null)) lignes.push({ departementId: null, nom: 'Sans département', ...cumul.get(null) });
+
+  const avecTaux = lignes.map((l) => ({
+    ...l,
+    // critère 3 : aucun employé ciblé dans ce département -> null, affiché « S/O »
+    tauxClic: l.envoyes === 0 ? null : Math.round((l.pieges / l.envoyes) * 1000) / 10,
+  }));
+
+  // critère 1 : taux décroissant ; les « S/O » en dernier ; à égalité, plus de piégés puis ordre alphabétique
+  avecTaux.sort((a, b) => {
+    if (a.tauxClic === null && b.tauxClic !== null) return 1;
+    if (b.tauxClic === null && a.tauxClic !== null) return -1;
+    if (a.tauxClic !== b.tauxClic) return (b.tauxClic ?? 0) - (a.tauxClic ?? 0);
+    if (a.pieges !== b.pieges) return b.pieges - a.pieges;
+    return a.nom.localeCompare(b.nom, 'fr');
+  });
+
+  // rang : deux départements au même taux partagent le même rang ; pas de rang pour « S/O »
+  let rang = 0;
+  let precedent = null;
+  return avecTaux.map((l, i) => {
+    if (l.tauxClic === null) return { ...l, rang: null };
+    if (l.tauxClic !== precedent) { rang = i + 1; precedent = l.tauxClic; }
+    return { ...l, rang };
+  });
+}
+
+module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, clics, departementsVulnerables };

@@ -1,0 +1,110 @@
+<header class="head">
+  <div class="intro">
+    <span class="badge"><span class="dot"></span>Administration</span>
+    <h1>Managers</h1>
+    <p>Partagez l'administration de votre entreprise avec d'autres managers.</p>
+  </div>
+  <button type="button" class="btn btn-coral" (click)="ouvrir()">
+    <span class="material-symbols-outlined">person_add</span>Ajouter un manager
+  </button>
+</header>
+
+@if (succes()) {
+  <p class="note note-ok" role="status">{{ succes() }}</p>
+}
+
+@if (chargement()) {
+  <div class="list" aria-busy="true" aria-live="polite">
+    @for (i of [1, 2, 3]; track i) { <div class="row skeleton"></div> }
+  </div>
+} @else if (erreur()) {
+  <div class="note note-error" role="alert">{{ erreur() }}
+    <button type="button" class="btn btn-soft" (click)="charger()">Réessayer</button>
+  </div>
+} @else {
+  <ul class="list">
+    @for (m of managers(); track m.id) {
+      <li class="row">
+        <span [class]="'avatar c' + (m.id % 4)">{{ m.prenom[0] }}{{ m.nom[0] }}</span>
+        <div class="who">
+          <strong>{{ m.prenom }} {{ m.nom }}</strong>
+          <small>{{ m.email }}</small>
+        </div>
+        @if (m.id === monId) {
+          <span class="chip me">Vous</span>
+        } @else {
+          <button type="button" class="btn btn-danger" (click)="demanderSuppression(m)"
+                  [attr.aria-label]="'Supprimer ' + m.prenom + ' ' + m.nom">
+            <span class="material-symbols-outlined">delete</span>Supprimer
+          </button>
+        }
+      </li>
+    }
+  </ul>
+  <p class="count">{{ managers().length }} manager(s) actif(s)</p>
+}
+
+<!-- US09 : ajout d'un manager -->
+<dialog #dlg class="dlg" aria-labelledby="dlg-titre">
+  @if (cree(); as r) {
+    <div class="dlg-body" aria-live="polite">
+      <h2 id="dlg-titre">{{ r.manager.prenom }} {{ r.manager.nom }} a été ajouté(e)</h2>
+      <p class="lead">Transmettez ces identifiants au nouveau manager.</p>
+      <div class="pod">
+        <span class="label">E-mail</span><strong>{{ r.manager.email }}</strong>
+        <span class="label">Mot de passe temporaire</span>
+        <div class="pwd">
+          <code>{{ r.motDePasseTemporaire }}</code>
+          <button type="button" class="btn btn-soft" (click)="copier()">{{ copie() ? 'Copié' : 'Copier' }}</button>
+        </div>
+      </div>
+      <p class="note note-warn">Ce mot de passe ne sera plus affiché. Copiez-le avant de fermer.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-soft" (click)="ouvrir()">Ajouter un autre</button>
+        <button type="button" class="btn btn-main" (click)="fermer()">Terminer</button>
+      </div>
+    </div>
+  } @else {
+    <form class="dlg-body" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+      <h2 id="dlg-titre">Ajouter un manager</h2>
+      <p class="lead">Un mot de passe temporaire sera généré automatiquement.</p>
+      <div class="two">
+        <label class="field"><span class="label">Prénom *</span>
+          <input type="text" formControlName="prenom" autocomplete="off"
+                 [class.bad]="form.controls.prenom.invalid && form.controls.prenom.touched" />
+          @if (form.controls.prenom.invalid && form.controls.prenom.touched) { <small class="err">Le prénom est obligatoire.</small> }
+        </label>
+        <label class="field"><span class="label">Nom *</span>
+          <input type="text" formControlName="nom" autocomplete="off"
+                 [class.bad]="form.controls.nom.invalid && form.controls.nom.touched" />
+          @if (form.controls.nom.invalid && form.controls.nom.touched) { <small class="err">Le nom est obligatoire.</small> }
+        </label>
+      </div>
+      <label class="field"><span class="label">Adresse e-mail *</span>
+        <input type="email" formControlName="email" autocomplete="off" placeholder="prenom.nom@entreprise.com"
+               [class.bad]="form.controls.email.invalid && form.controls.email.touched" />
+        @if (form.controls.email.invalid && form.controls.email.touched) { <small class="err">Saisissez une adresse e-mail valide.</small> }
+      </label>
+      @if (erreurForm()) { <p class="note note-error" role="alert">{{ erreurForm() }}</p> }
+      <div class="actions">
+        <button type="button" class="btn btn-soft" (click)="fermer()">Annuler</button>
+        <button type="submit" class="btn btn-main" [disabled]="envoi()">{{ envoi() ? 'Ajout…' : 'Ajouter' }}</button>
+      </div>
+    </form>
+  }
+</dialog>
+
+<!-- US10 : confirmation de suppression -->
+<dialog #dlgSuppr class="dlg" aria-labelledby="suppr-titre">
+  <div class="dlg-body">
+    <h2 id="suppr-titre">Supprimer ce manager ?</h2>
+    <p class="lead">
+      <strong>{{ aSupprimer()?.prenom }} {{ aSupprimer()?.nom }}</strong> ne pourra plus se connecter à ClickBait.
+    </p>
+    @if (erreurSuppr()) { <p class="note note-error" role="alert">{{ erreurSuppr() }}</p> }
+    <div class="actions">
+      <button type="button" class="btn btn-soft" (click)="annulerSuppression()">Annuler</button>
+      <button type="button" class="btn btn-danger-solid" (click)="confirmerSuppression()">Supprimer</button>
+    </div>
+  </div>
+</dialog>

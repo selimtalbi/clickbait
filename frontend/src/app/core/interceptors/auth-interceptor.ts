@@ -19,8 +19,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((err) => {
-      
-      if (err.status === 401 && !req.url.includes('/auth/login')) {
+      const suspendu = err.status === 403 && err.error?.message === 'Compte entreprise suspendu';
+      if ((err.status === 401 || suspendu) && !req.url.includes('/auth/login')) {
         auth.logout();
         router.navigate(['/login'], { replaceUrl: true });
       }

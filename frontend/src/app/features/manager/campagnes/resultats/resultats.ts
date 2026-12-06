@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { LigneClic, ResultatsService, StatistiquesCampagne, TriClics } from './resultats.service';
+import { DepartementVulnerable, LigneClic, ResultatsService, StatistiquesCampagne, TriClics } from './resultats.service';
 
 @Component({
   selector: 'app-resultats',
@@ -16,6 +16,7 @@ export class Resultats implements OnInit {
 
   readonly stats = signal<StatistiquesCampagne | null>(null);
   readonly clics = signal<LigneClic[]>([]);
+  readonly departements = signal<DepartementVulnerable[]>([]); // US33
   readonly chargement = signal(true);
   readonly erreur = signal<string | null>(null);
   readonly tri = signal<TriClics>('date');
@@ -31,10 +32,12 @@ export class Resultats implements OnInit {
     forkJoin({
       stats: this.api.statistiques(this.id),
       clics: this.api.clics(this.id, this.tri(), this.ordre()),
+      departements: this.api.departements(this.id),
     }).subscribe({
-      next: ({ stats, clics }) => {
+      next: ({ stats, clics, departements }) => {
         this.stats.set(stats);
         this.clics.set(clics);
+        this.departements.set(departements);
         this.chargement.set(false);
         // US30 critère 3 : la liste (US31) et le nombre de piégés doivent concorder.
         if (clics.length !== stats.pieges) console.warn('Incohérence US30/US31', stats.pieges, clics.length);

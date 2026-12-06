@@ -48,8 +48,8 @@
       </div>
     } @else {
       <form class="content" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
-        <h1>Nouvelle entreprise</h1>
-        <p class="lead">Renseignez le client et son premier manager.</p>
+        <h1>{{ edition ? "Modifier l'entreprise" : 'Nouvelle entreprise' }}</h1>
+        <p class="lead">{{ edition ? 'Corrigez le nom ou le secteur du client.' : 'Renseignez le client et son premier manager.' }}</p>
 
         <label class="field">
           <span class="label">Nom de l'entreprise *</span>
@@ -66,23 +66,25 @@
           </div>
         </div>
 
-        <div class="two">
-          <label class="field"><span class="label">Prénom du manager</span>
-            <input type="text" formControlName="prenomManager" placeholder="Sarah" /></label>
-          <label class="field"><span class="label">Nom du manager</span>
-            <input type="text" formControlName="nomManager" placeholder="Martin" /></label>
-        </div>
+        @if (!edition) {
+          <div class="two">
+            <label class="field"><span class="label">Prénom du manager</span>
+              <input type="text" formControlName="prenomManager" placeholder="Sarah" /></label>
+            <label class="field"><span class="label">Nom du manager</span>
+              <input type="text" formControlName="nomManager" placeholder="Martin" /></label>
+          </div>
 
-        <label class="field">
-          <span class="label">Email du manager *</span>
-          <input type="email" formControlName="emailManager" placeholder="sarah@acme.com" [class.bad]="invalide(f.emailManager)" />
-          @if (invalide(f.emailManager)) { <small class="err">Saisissez une adresse e-mail valide.</small> }
-        </label>
+          <label class="field">
+            <span class="label">Email du manager *</span>
+            <input type="email" formControlName="emailManager" placeholder="sarah@acme.com" [class.bad]="invalide(f.emailManager)" />
+            @if (invalide(f.emailManager)) { <small class="err">Saisissez une adresse e-mail valide.</small> }
+          </label>
+        }
 
         @if (erreur()) { <p class="pod pod-coral" role="alert"><span class="ms">error</span>{{ erreur() }}</p> }
 
         <button type="submit" class="btn btn-coral" [disabled]="chargement()">
-          {{ chargement() ? 'Création en cours…' : "Créer l'entreprise" }}
+          {{ chargement() ? (edition ? 'Enregistrement…' : 'Création en cours…') : (edition ? 'Enregistrer' : "Créer l'entreprise") }}
         </button>
       </form>
     }

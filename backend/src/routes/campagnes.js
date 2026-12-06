@@ -16,5 +16,6 @@ router.get('/:id/lancement', ctrl.apercuLancement); // US24 : nombre de destinat
 router.post('/:id/lancer', ctrl.lancer); // US24
 router.get('/:id/statistiques', ctrl.statistiques);
 router.get('/:id/clics', ctrl.clics);
+router.get('/:id/departements', ctrl.departementsVulnerables); // US33
 
 module.exports = router;
