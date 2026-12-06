@@ -31,6 +31,23 @@ export class Campagnes implements OnInit {
   erreurSuppression = signal('');
   succesSuppression = signal('');
 
+  // US34 : cl?ture manuelle des campagnes en cours.
+  aTerminer = signal<CampagneListee | null>(null);
+  terminaison = signal(false);
+  erreurTerminaison = signal('');
+
+  demanderTerminaison(campagne: CampagneListee) { this.aTerminer.set(campagne); this.erreurTerminaison.set(''); }
+  annulerTerminaison() { if (!this.terminaison()) this.aTerminer.set(null); }
+  confirmerTerminaison() {
+    const campagne = this.aTerminer();
+    if (!campagne || this.terminaison()) return;
+    this.terminaison.set(true); this.erreurTerminaison.set('');
+    this.service.terminer(campagne.id).subscribe({
+      next: () => { this.aTerminer.set(null); this.terminaison.set(false); this.charger(); },
+      error: (err) => { this.erreurTerminaison.set(err.error?.message ?? 'Impossible de terminer la campagne.'); this.terminaison.set(false); },
+    });
+  }
+
   // US28 : programmation et annulation d'une programmation.
   aProgrammer = signal<CampagneListee | null>(null);
   aAnnulerProgrammation = signal<CampagneListee | null>(null);

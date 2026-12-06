@@ -5,6 +5,8 @@ const ctrl = require('../modules/campagnes/campagnes.controller');
 
 router.post('/', ctrl.create); // US22
 router.get('/', ctrl.list); // US23
+router.get('/evolution', ctrl.evolution); // US34 route before /:id
+router.post('/:id/terminer', ctrl.terminer); // US34 manual close
 router.get('/:id', ctrl.get); // US26 : pré-remplit le formulaire de modification
 router.patch('/:id', ctrl.update); // US26 : modifier une campagne non lancée
 router.delete('/:id', ctrl.remove); // US27 : suppression confirmée d'une campagne
