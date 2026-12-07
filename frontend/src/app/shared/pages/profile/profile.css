@@ -58,6 +58,31 @@ h1 { margin: 0 0 .5rem; color: var(--encre); font-size: 1.6rem; line-height: 1.2
 dt { margin: 0 0 .15rem; color: var(--gris); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 dd { margin: 0; color: var(--encre); font-weight: 600; word-break: break-word; }
 
+/* US03 : département et rôle, non modifiables */
+.infos--fixes { margin-top: -.5rem; }
+.ligne--fixe { background: #f2ece6; border-style: dashed; }
+
+/* US03 : formulaire d'édition */
+.formulaire { display: grid; gap: .9rem; margin-bottom: 1.5rem; }
+.champ { display: grid; gap: .3rem; }
+.champ label { color: var(--gris); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.champ input {
+  padding: .8rem 1.1rem; border-radius: 16px; font: inherit; font-weight: 600; color: var(--encre);
+  background: #fff; border: 1px solid var(--champ-bord);
+}
+.champ input:focus-visible { outline: 3px solid rgba(242, 112, 95, .4); outline-offset: 1px; border-color: var(--corail); }
+.champ input[aria-invalid="true"] { border-color: var(--corail-fonce); }
+.erreur-champ { min-height: 1em; color: var(--corail-fonce); font-size: .8rem; }
+.boutons { display: flex; gap: .7rem; justify-content: flex-end; }
+.btn { padding: .75rem 1.4rem; border-radius: 999px; border: 0; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s, opacity .15s; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid rgba(242, 112, 95, .4); outline-offset: 2px; }
+.btn--principal { color: #fff; background: linear-gradient(135deg, var(--corail), var(--corail-fonce)); }
+.btn--doux { color: var(--encre); background: var(--champ-fond); border: 1px solid var(--champ-bord); }
+.btn--large { width: 100%; margin-bottom: 1rem; }
+.succes { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 14px; background: #e3f4ea; color: #1d6b3f; font-weight: 600; text-align: center; }
+
 /* Carte d'action */
 .action {
   display: flex; align-items: center; gap: .9rem;

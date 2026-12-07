@@ -10,11 +10,18 @@ const idParam = (valeur) => {
 };
 
 exports.listerCours = async (req, res) => {
-  res.json(await service.listerCours());
+  res.json(await service.listerCours(req.user.id));
 };
 
 exports.obtenirCours = async (req, res) => {
   res.json(await service.obtenirCours(idParam(req.params.id), req.user.id));
+};
+
+// US36
+exports.marquerSection = async (req, res) => {
+  res.json(
+    await service.marquerSection(idParam(req.params.id), idParam(req.params.sectionId), req.user.id, req.body?.terminee),
+  );
 };
 
 exports.obtenirQuiz = async (req, res) => {
@@ -32,4 +39,9 @@ exports.obtenirTentative = async (req, res) => {
 
 exports.mesTentatives = async (req, res) => {
   res.json(await service.mesTentatives(req.user.id));
+};
+
+// US40
+exports.statistiquesQuiz = async (req, res) => {
+  res.json(await service.statistiquesQuiz(req.user.id));
 };
