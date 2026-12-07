@@ -16,5 +16,6 @@ router.use('/rapports', auth, requireRole('MANAGER'), require('./rapports'));
 router.use('/admin/logs', auth, requireRole('ADMIN'), require('./journal'));
 router.use('/admin/stats', auth, requireRole('ADMIN'), require('./stats'));
 router.use('/managers', auth, requireRole('MANAGER'), require('./managers'));
+router.use('/dashboard', auth, requireRole('MANAGER'), require('./dashboard.routes'));
 
 module.exports = router;
