@@ -84,6 +84,7 @@ export const routes: Routes = [
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
       { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },
       { path: 'managers', loadComponent: () => import('./features/manager/managers/managers').then(m => m.Managers) },
+      { path: 'completion', loadComponent: () => import('./features/manager/completion/completion').then(m => m.Completion) },
 
       profilRoute, // /manager/profile et /manager/profile/mot-de-passe
     ],
@@ -99,6 +100,7 @@ export const routes: Routes = [
       { path: 'formations/:id/quiz', loadComponent: () => import('./features/formation/quiz/quiz').then(m => m.Quiz) },
       { path: 'resultats', loadComponent: () => import('./features/formation/mes-resultats/mes-resultats').then(m => m.MesResultats) },
       { path: 'resultats/:id', loadComponent: () => import('./features/formation/quiz-result/quiz-result').then(m => m.QuizResult) },
+      { path: 'suivi', loadComponent: () => import('./features/employee/suivi/mon-suivi').then(m => m.MonSuivi) },
       profilRoute, // /employe/profile et /employe/profile/mot-de-passe
     ],
   },

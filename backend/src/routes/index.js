@@ -17,5 +17,8 @@ router.use('/admin/logs', auth, requireRole('ADMIN'), require('./journal'));
 router.use('/admin/stats', auth, requireRole('ADMIN'), require('./stats'));
 router.use('/managers', auth, requireRole('MANAGER'), require('./managers'));
 router.use('/dashboard', auth, requireRole('MANAGER'), require('./dashboard.routes'));
+router.use('/suivi', auth, requireRole('EMPLOYE'), require('./suivi')); // US41, US42
+router.use('/completion', auth, requireRole('MANAGER'), require('./completion')); // US43
+
 
 module.exports = router;
