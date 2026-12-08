@@ -18,6 +18,13 @@ export class Courses implements OnInit {
   // « 3 cours · 45 min au total » dans l'en-tête
   dureeTotale = computed(() => this.cours().reduce((somme, c) => somme + c.duree, 0));
 
+  // Un cours est terminé quand toutes ses sections sont marquées terminées (US36).
+  termine(c: CoursResume) {
+    const p = c.progression;
+    return !!p && p.total > 0 && p.terminees === p.total;
+  }
+  nbTermines = computed(() => this.cours().filter((c) => this.termine(c)).length);
+
   ngOnInit() {
     this.charger();
   }

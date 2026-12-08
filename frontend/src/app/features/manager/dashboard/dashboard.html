@@ -1,8 +1,16 @@
-<header class="head">
-  <span class="badge"><span class="dot"></span>Vue d'ensemble</span>
-  <h1>Tableau de bord</h1>
-  <p>Suivez la sensibilisation de votre entreprise en un coup d'œil.</p>
-</header>
+<section class="hero">
+  <span class="bulle b1" aria-hidden="true"></span>
+  <span class="bulle b2" aria-hidden="true"></span>
+  <div class="hero-texte">
+    <span class="badge"><span class="dot"></span>Espace Manager</span>
+    <h1>Tableau de bord</h1>
+    <p>Mesurez la vigilance de vos équipes et suivez leur progression en un coup d'œil.</p>
+  </div>
+  <div class="hero-actions">
+    <a class="cta" routerLink="/manager/campagnes/nouvelle"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nouvelle campagne</a>
+    <a class="cta cta-soft" routerLink="/manager/rapports"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Rapport</a>
+  </div>
+</section>
 
 @if (chargement()) {
   <div class="kpis" aria-busy="true" aria-live="polite">
@@ -15,56 +23,92 @@
 } @else if (donnees(); as d) {
   <section class="kpis" aria-label="Indicateurs clés">
     <article class="kpi">
-      <span class="material-symbols-outlined">group</span>
-      <strong>{{ d.employes }}</strong>
-      <span class="lbl">Employés actifs</span>
+      <span class="pastille t-menthe"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
+      <div class="kpi-texte">
+        <span class="lbl">Employés actifs</span>
+        <strong>{{ d.employes }}</strong>
+      </div>
     </article>
+
     <article class="kpi">
-      <span class="material-symbols-outlined">send</span>
-      <strong>{{ d.campagnes }}</strong>
-      <span class="lbl">Campagnes</span>
+      <span class="pastille t-jaune"><span class="material-symbols-outlined" aria-hidden="true">send</span></span>
+      <div class="kpi-texte">
+        <span class="lbl">Campagnes</span>
+        <strong>{{ d.campagnes }}</strong>
+        <small>{{ d.campagnesParStatut['EN_COURS'] ?? 0 }} en cours · {{ d.campagnesParStatut['TERMINEE'] ?? 0 }} terminée(s)</small>
+      </div>
     </article>
+
     <article class="kpi">
-      <span class="material-symbols-outlined">ads_click</span>
-      <strong>{{ pct(d.tauxClic) }}</strong>
-      <span class="lbl">Taux de clic moyen</span>
-      <small>{{ d.pieges }} piégé(s) · {{ d.envoyes }} email(s) envoyé(s)</small>
+      <span class="pastille t-corail"><span class="material-symbols-outlined" aria-hidden="true">ads_click</span></span>
+      <div class="kpi-texte">
+        <span class="lbl">Taux de clic moyen</span>
+        <strong>{{ pct(d.tauxClic) }}</strong>
+        <small>{{ d.pieges }} piégé(s) · {{ d.envoyes }} email(s) envoyé(s)</small>
+      </div>
     </article>
+
     <article class="kpi">
-      <span class="material-symbols-outlined">school</span>
-      <strong>{{ pct(d.tauxCompletion) }}</strong>
-      <span class="lbl">Taux de complétion</span>
-      @if (d.tauxCompletion === null) { <small>Disponible avec le suivi de progression des cours.</small> }
+      <div class="jauge" role="img" [attr.aria-label]="'Taux de complétion : ' + (d.tauxCompletion === null ? 'sans objet' : d.tauxCompletion + ' pour cent')">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle class="piste" cx="40" cy="40" r="34" />
+          <circle class="arc" cx="40" cy="40" r="34" [attr.stroke-dasharray]="dash(d.tauxCompletion)" />
+        </svg>
+        <span class="jauge-valeur">{{ d.tauxCompletion === null ? 'S/O' : d.tauxCompletion + '%' }}</span>
+      </div>
+      <div class="kpi-texte">
+        <span class="lbl">Taux de complétion</span>
+        <small>Moyenne des cours terminés par vos employés.</small>
+      </div>
     </article>
   </section>
 
-  <section class="panel">
-    <h2>Évolution du taux de clic</h2>
-    @if (!assezDeDonnees()) {
-      <p class="empty">Terminez au moins 2 campagnes pour voir l'évolution des taux de clic.
-        <a routerLink="/manager/campagnes">Aller aux campagnes</a></p>
-    } @else {
-      @if (d.nombreCampagnesTerminees > evolution().length) {
-        <p class="notice">Affichage des {{ evolution().length }} campagnes terminées les plus récentes.</p>
+  <div class="grille">
+    <section class="panel">
+      <h2>Évolution du taux de clic</h2>
+      @if (!assezDeDonnees()) {
+        <p class="empty">Terminez au moins 2 campagnes pour voir l'évolution des taux de clic.
+          <a routerLink="/manager/campagnes">Aller aux campagnes</a></p>
+      } @else {
+        @if (d.nombreCampagnesTerminees > evolution().length) {
+          <p class="notice">Affichage des {{ evolution().length }} campagnes terminées les plus récentes.</p>
+        }
+        <svg class="chart" viewBox="0 0 900 310" role="img" aria-labelledby="t d2" preserveAspectRatio="xMidYMid meet">
+          <title id="t">Évolution du taux de clic</title>
+          <desc id="d2">Taux de clic par campagne terminée, de la plus ancienne à la plus récente.</desc>
+          @for (g of graduations; track g) {
+            <line x1="70" x2="870" [attr.y1]="y(g)" [attr.y2]="y(g)" class="grid" />
+            <text x="58" [attr.y]="y(g) + 4" class="axis" text-anchor="end">{{ g }}%</text>
+          }
+          @if (points().length > 1) { <path [attr.d]="chemin()" class="line" /> }
+          @for (p of points(); track p.id) {
+            <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" class="point"><title>{{ p.nom }} : {{ p.taux.toFixed(1) }} %</title></circle>
+            <text [attr.x]="p.x" [attr.y]="p.y - 12" class="value" text-anchor="middle">{{ p.taux.toFixed(1) }} %</text>
+          }
+          @for (c of evolution(); track c.id; let i = $index) {
+            <text [attr.x]="x(i, evolution().length)" y="290" class="xlabel" text-anchor="end"
+                  [attr.transform]="'rotate(-28 ' + x(i, evolution().length) + ' 290)'">{{ libelle(c.nom) }}<title>{{ c.nom }}</title></text>
+          }
+        </svg>
+        <a class="more" routerLink="/manager/campagnes/evolution">Voir le détail par campagne →</a>
       }
-      <svg viewBox="0 0 900 310" role="img" aria-labelledby="t d" preserveAspectRatio="xMidYMid meet">
-        <title id="t">Évolution du taux de clic</title>
-        <desc id="d">Taux de clic par campagne terminée, de la plus ancienne à la plus récente.</desc>
-        @for (g of graduations; track g) {
-          <line x1="70" x2="870" [attr.y1]="y(g)" [attr.y2]="y(g)" class="grid" />
-          <text x="58" [attr.y]="y(g) + 4" class="axis" text-anchor="end">{{ g }}%</text>
+    </section>
+
+    <section class="panel">
+      <h2>Complétion par cours</h2>
+      <ul class="cours-liste">
+        @for (c of completionParCours(); track c.id) {
+          <li>
+            <div class="cl"><strong>{{ c.titre }}</strong><span>{{ c.termines }} / {{ d.employes }} · {{ pct(c.taux) }}</span></div>
+            <div class="barre" role="progressbar" [attr.aria-label]="'Complétion : ' + c.titre"
+                 [attr.aria-valuenow]="c.taux ?? 0" aria-valuemin="0" aria-valuemax="100">
+              <span [style.width.%]="c.taux ?? 0"></span>
+            </div>
+          </li>
+        } @empty {
+          <li class="empty">Aucun cours disponible pour le moment.</li>
         }
-        @if (points().length > 1) { <path [attr.d]="chemin()" class="line" /> }
-        @for (p of points(); track p.id) {
-          <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" class="point"><title>{{ p.nom }} : {{ p.taux.toFixed(1) }} %</title></circle>
-          <text [attr.x]="p.x" [attr.y]="p.y - 12" class="value" text-anchor="middle">{{ p.taux.toFixed(1) }} %</text>
-        }
-        @for (c of evolution(); track c.id; let i = $index) {
-          <text [attr.x]="x(i, evolution().length)" y="290" class="xlabel" text-anchor="end"
-                [attr.transform]="'rotate(-28 ' + x(i, evolution().length) + ' 290)'">{{ libelle(c.nom) }}<title>{{ c.nom }}</title></text>
-        }
-      </svg>
-      <a class="more" routerLink="/manager/campagnes/evolution">Voir le détail par campagne →</a>
-    }
-  </section>
+      </ul>
+    </section>
+  </div>
 }

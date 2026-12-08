@@ -16,8 +16,10 @@ export class Dashboard implements OnInit {
   chargement = signal(true);
   erreur = signal('');
   readonly graduations = [0, 20, 40, 60, 80, 100];
+  private readonly circonference = 2 * Math.PI * 34; // anneau de rayon 34
 
   evolution = computed(() => this.donnees()?.evolution ?? []);
+  completionParCours = computed(() => this.donnees()?.completionParCours ?? []);
   assezDeDonnees = computed(() => (this.donnees()?.nombreCampagnesTerminees ?? 0) >= 2);
 
   points = computed(() => {
@@ -43,6 +45,10 @@ export class Dashboard implements OnInit {
   }
 
   pct(v: number | null) { return v === null ? 'S/O' : `${v.toFixed(1)} %`; }
+  dash(v: number | null) {
+    const p = Math.max(0, Math.min(100, v ?? 0));
+    return `${(p / 100) * this.circonference} ${this.circonference}`;
+  }
   x(i: number, n: number) { return n < 2 ? 72 : 72 + (i * 760) / (n - 1); }
   y(v: number) { return 258 - v * 2.3; }
   libelle(n: string) { return n.length > 13 ? n.slice(0, 12) + '\u2026' : n; }

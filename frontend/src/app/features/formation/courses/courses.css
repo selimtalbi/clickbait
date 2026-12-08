@@ -58,6 +58,16 @@ h1 {
   font: 800 1.25rem var(--cb-font-title); box-shadow: 0 0 0 4px var(--cb-surface);
 }
 
+/* ---------- Cours terminé : tout passe au vert ---------- */
+.etape.fini { --accent: #2f9e6e; --accent-doux: var(--cb-mint); --accent-texte: #1b6b45; }
+.etape.fini .pastille { background: #2f9e6e; color: #fff; }
+.etape.fini .pastille .material-symbols-outlined { font-size: 26px; font-weight: 700; }
+.badge-fini {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px 8px; padding: 4px 11px 4px 8px;
+  border-radius: 999px; background: var(--cb-mint); color: #1b6b45; font-size: 12px; font-weight: 700;
+}
+.badge-fini .material-symbols-outlined { font-size: 16px; }
+
 /* ---------- Carte ---------- */
 .carte {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
@@ -104,6 +114,7 @@ a.carte:hover .cta { background: var(--cb-primary-container); gap: 12px; }
   :host { padding: 1.25rem 1rem 3rem; }
   .etape { grid-template-columns: 36px minmax(0, 1fr); gap: .7rem; }
   .pastille { width: 36px; height: 36px; border-radius: 12px; font-size: 1rem; }
+  .etape.fini .pastille .material-symbols-outlined { font-size: 20px; }
   .etape:not(:last-child)::before { left: 17px; top: 40px; }
   .carte { flex-direction: column; align-items: stretch; padding: 1.1rem 1.1rem 1.1rem 1.25rem; }
   .cta { justify-content: center; }

@@ -11,6 +11,13 @@ export interface PointEvolution {
   tauxClic: number | null;
 }
 
+export interface CompletionCours {
+  id: number;
+  titre: string;
+  termines: number; // employés ayant terminé toutes les sections
+  taux: number | null; // termines ÷ employés actifs, en %
+}
+
 export interface TableauDeBord {
   employes: number;
   campagnes: number;
@@ -19,6 +26,7 @@ export interface TableauDeBord {
   pieges: number;
   tauxClic: number | null;
   tauxCompletion: number | null;
+  completionParCours: CompletionCours[];
   evolution: PointEvolution[];
   nombreCampagnesTerminees: number;
 }
