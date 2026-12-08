@@ -1,0 +1,111 @@
+:host {
+  display: block;
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  font-family: var(--cb-font-body);
+  color: var(--cb-text);
+}
+*, *::before, *::after { box-sizing: border-box; }
+.material-symbols-outlined { font-size: 20px; line-height: 1; }
+
+/* ---------- Retour ---------- */
+.retour {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 1.5rem; padding: 8px 16px 8px 12px;
+  border-radius: 999px; background: var(--cb-white);
+  box-shadow: 0 1px 3px rgba(0, 52, 65, .1);
+  color: var(--cb-primary); font-weight: 700; text-decoration: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.retour:hover { transform: translateX(-2px); box-shadow: 0 4px 12px rgba(0, 52, 65, .14); }
+.retour:focus-visible, .carte:focus-visible, .reessayer:focus-visible { outline: 3px solid rgba(255, 107, 87, .5); outline-offset: 3px; }
+
+/* ---------- En-tête ---------- */
+.entete { margin-bottom: 2rem; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-radius: 999px; background: var(--cb-surface-high); color: var(--cb-text-soft);
+  font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--cb-coral); animation: pulse 1.6s infinite; }
+h1 {
+  margin: 14px 0 10px; font-family: var(--cb-font-title); font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 800; line-height: 1.05; letter-spacing: -.02em; color: var(--cb-primary);
+}
+.lead { max-width: 38rem; margin: 0 0 1.25rem; color: var(--cb-text-soft); line-height: 1.6; }
+.resume { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.resume li {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
+  border-radius: 999px; background: rgba(255, 255, 255, .75); border: 1px solid var(--cb-surface-high);
+  color: var(--cb-primary); font-size: .88rem; font-weight: 600;
+}
+.resume .material-symbols-outlined { font-size: 18px; color: var(--cb-coral-strong); }
+
+/* ---------- Parcours : une ligne verticale relie les cours ---------- */
+.parcours { position: relative; display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; }
+.etape { --accent: var(--cb-coral); --accent-doux: var(--cb-coral-soft); --accent-texte: var(--cb-coral-strong);
+  position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 1rem; align-items: start; }
+.etape.ton-1 { --accent: #2f9e6e; --accent-doux: var(--cb-mint); --accent-texte: #1b6b45; }
+.etape.ton-2 { --accent: #e0a100; --accent-doux: #fff0c4; --accent-texte: #7a5600; }
+.etape:not(:last-child)::before {
+  content: ''; position: absolute; left: 23px; top: 52px; bottom: -1.1rem; width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--cb-rail-border) 0 6px, transparent 6px 12px);
+}
+.pastille {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 16px; background: var(--accent-doux); color: var(--accent-texte);
+  font: 800 1.25rem var(--cb-font-title); box-shadow: 0 0 0 4px var(--cb-surface);
+}
+
+/* ---------- Carte ---------- */
+.carte {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+  padding: 1.25rem 1.4rem; border-radius: 24px; background: var(--cb-white);
+  border: 1px solid rgba(0, 52, 65, .06); box-shadow: 0 6px 20px rgba(0, 52, 65, .07);
+  color: inherit; text-decoration: none; overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.carte::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); }
+a.carte:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0, 52, 65, .13); }
+.corps { min-width: 0; }
+.duree {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 4px 11px 4px 8px;
+  border-radius: 999px; background: var(--accent-doux); color: var(--accent-texte); font-size: 12px; font-weight: 700;
+}
+.duree .material-symbols-outlined { font-size: 16px; }
+h2 { margin: 0 0 6px; font-family: var(--cb-font-title); font-size: 1.25rem; line-height: 1.25; color: var(--cb-primary); }
+.corps p { margin: 0; color: var(--cb-text-soft); line-height: 1.55; }
+.cta {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+  border-radius: 999px; background: var(--cb-primary); color: var(--cb-on-primary); font-size: .9rem; font-weight: 700;
+  transition: background .15s, gap .15s;
+}
+a.carte:hover .cta { background: var(--cb-primary-container); gap: 12px; }
+
+/* ---------- États ---------- */
+.message { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 16px 20px; border-radius: 18px; }
+.message .material-symbols-outlined { font-size: 24px; }
+.message-erreur { background: var(--cb-coral-soft); color: var(--cb-coral-strong); font-weight: 600; }
+.reessayer { margin-left: auto; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--cb-coral-strong); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.vide { flex-direction: column; text-align: center; padding: 40px 20px; background: var(--cb-white); color: var(--cb-text-soft); box-shadow: 0 6px 20px rgba(0, 52, 65, .07); }
+.vide .material-symbols-outlined { font-size: 40px; color: var(--cb-coral); }
+.vide strong { color: var(--cb-primary); font-size: 1.1rem; }
+
+.squelette, .squelette-carte { background: linear-gradient(90deg, var(--cb-surface-high) 25%, var(--cb-surface-container) 50%, var(--cb-surface-high) 75%); background-size: 200% 100%; animation: brille 1.4s infinite; }
+.squelette-carte { height: 112px; border-radius: 24px; }
+.pastille.squelette { box-shadow: none; }
+
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes brille { to { background-position: -200% 0; } }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+  :host { padding: 1.25rem 1rem 3rem; }
+  .etape { grid-template-columns: 36px minmax(0, 1fr); gap: .7rem; }
+  .pastille { width: 36px; height: 36px; border-radius: 12px; font-size: 1rem; }
+  .etape:not(:last-child)::before { left: 17px; top: 40px; }
+  .carte { flex-direction: column; align-items: stretch; padding: 1.1rem 1.1rem 1.1rem 1.25rem; }
+  .cta { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

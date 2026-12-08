@@ -1,21 +1,54 @@
-<a class="retour" routerLink="/employe"><span class="fleche">←</span> Mon espace</a>
-<h1>Formations</h1>
-<p class="lead">Apprenez à reconnaître les attaques de phishing, puis validez vos connaissances avec un quiz.</p>
+<a class="retour" routerLink="/employe"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Mon espace</a>
+
+<header class="entete">
+  <span class="eyebrow"><i aria-hidden="true"></i>Parcours de sensibilisation</span>
+  <h1>Formations</h1>
+  <p class="lead">Apprenez à reconnaître les attaques de phishing, puis validez vos connaissances avec un quiz.</p>
+
+  @if (!chargement() && !erreur() && cours().length > 0) {
+  <ul class="resume" aria-label="Résumé du parcours">
+    <li><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>{{ cours().length }} cours</li>
+    <li><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ dureeTotale() }} min au total</li>
+    <li><span class="material-symbols-outlined" aria-hidden="true">quiz</span>Un quiz à la fin de chaque cours</li>
+  </ul>
+  }
+</header>
 
 @if (chargement()) {
-<p class="state">Chargement des cours…</p>
-} @else if (erreur()) {
-<p class="state state-error" role="alert">{{ erreur() }}</p>
-} @else if (cours().length === 0) {
-<p class="state">Aucun cours disponible pour le moment.</p>
-} @else {
-<div class="grid">
-  @for (c of cours(); track c.id; let i = $index) {
-  <a class="card" [routerLink]="['/employe/formations', c.id]">
-    <span class="meta">Cours n°{{ i + 1 }} · {{ c.duree }} min</span>
-    <h2>{{ c.titre }}</h2>
-    <p>{{ c.description }}</p>
-  </a>
+<div class="parcours" aria-busy="true" aria-label="Chargement des cours">
+  @for (n of [1, 2, 3]; track n) {
+  <div class="etape"><span class="pastille squelette"></span><div class="carte squelette-carte"></div></div>
   }
 </div>
+} @else if (erreur()) {
+<div class="message message-erreur" role="alert">
+  <span class="material-symbols-outlined" aria-hidden="true">error</span>
+  <span>{{ erreur() }}</span>
+  <button type="button" class="reessayer" (click)="charger()">Réessayer</button>
+</div>
+} @else if (cours().length === 0) {
+<div class="message vide">
+  <span class="material-symbols-outlined" aria-hidden="true">school</span>
+  <strong>Aucun cours disponible pour le moment</strong>
+  <span>Revenez bientôt : de nouveaux contenus arrivent.</span>
+</div>
+} @else {
+<ol class="parcours">
+  @for (c of cours(); track c.id; let i = $index) {
+  <li class="etape" [class]="'etape ton-' + (i % 3)">
+    <span class="pastille" aria-hidden="true">{{ i + 1 }}</span>
+    <a class="carte" [routerLink]="['/employe/formations', c.id]" [attr.aria-label]="'Cours ' + (i + 1) + ' : ' + c.titre + ', ' + c.duree + ' minutes'">
+      <div class="corps">
+        <span class="duree"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ c.duree }} min</span>
+        <h2>{{ c.titre }}</h2>
+        <p>{{ c.description }}</p>
+      </div>
+      <span class="cta">
+        {{ i === 0 ? 'Commencer' : 'Ouvrir' }}
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </span>
+    </a>
+  </li>
+  }
+</ol>
 }

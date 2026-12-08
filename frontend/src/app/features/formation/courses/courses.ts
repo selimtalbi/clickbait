@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CoursResume, FormationService } from '../formation.service';
 
@@ -6,7 +6,7 @@ import { CoursResume, FormationService } from '../formation.service';
   selector: 'app-courses',
   imports: [RouterLink],
   templateUrl: './courses.html',
-  styleUrl: '../formation.css',
+  styleUrl: './courses.css',
 })
 export class Courses implements OnInit {
   private service = inject(FormationService);
@@ -15,7 +15,16 @@ export class Courses implements OnInit {
   chargement = signal(true);
   erreur = signal('');
 
+  // « 3 cours · 45 min au total » dans l'en-tête
+  dureeTotale = computed(() => this.cours().reduce((somme, c) => somme + c.duree, 0));
+
   ngOnInit() {
+    this.charger();
+  }
+
+  charger() {
+    this.chargement.set(true);
+    this.erreur.set('');
     this.service.listerCours().subscribe({
       next: (data) => {
         this.cours.set(data);
