@@ -4,6 +4,8 @@ const prisma = require('../lib/prisma');
 const bcrypt = require('bcryptjs');
 const authMiddleware = require('../middleware/auth');
 const { journaliser } = require('../utils/journal');
+const profil = require('../modules/profil/profil.service');
+const requireRole = require('../middleware/role');
 
 router.post('/login', async (req, res) => {
   try {
@@ -36,13 +38,18 @@ router.post('/login', async (req, res) => {
     res.status(500).json({ message: 'server error' });
   }
 });
-router.get('/me', authMiddleware, async (req, res) => {
-  const user = await prisma.utilisateur.findUnique({
-    where: { id: req.user.id },
-    select: { id: true, prenom: true, nom: true, email: true, role: true, mdpTemporaire: true },
-  });
-  if (!user) return res.status(404).json({ message: 'Utilisateur introuvable' });
-  res.json(user);
+router.get('/me', authMiddleware, async (req, res, next) => {
+  try {
+    res.json(await profil.obtenirProfil(req.user.id)); // inclut le département (US03)
+  } catch (err) { next(err); }
+});
+// US03 : modifier nom, prénom et email (employé ou manager ; l'admin n'a pas de page profil).
+router.put('/profil', authMiddleware, requireRole('EMPLOYE', 'MANAGER'), async (req, res, next) => {
+  try {
+    const maj = await profil.modifierProfil(req.user.id, req.body);
+    await journaliser(req.user.id, 'PROFIL_MODIFIE');
+    res.json(maj);
+  } catch (err) { next(err); }
 });
 router.put('/mot-de-passe', authMiddleware, async (req, res) => {
   try {

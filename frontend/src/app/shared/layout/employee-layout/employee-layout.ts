@@ -45,10 +45,10 @@ import { AuthService } from '../../../core/services/auth';
           <span class="label">Mes résultats</span>
         </a>
         <!-- À activer quand la page existe (US41) -->
-        <span class="item off" title="Bientôt disponible">
+        <a class="item" routerLink="/employe/suivi" routerLinkActive="on">
           <span class="ic"><span class="material-symbols-outlined">send</span></span>
           <span class="label">Mes simulations</span>
-        </span>
+        </a>
       <a class="item plain" routerLink="/employe/profile" routerLinkActive="on">
         <span class="ic"><span class="material-symbols-outlined">manage_accounts</span></span>
         <span class="label">Mon compte</span>

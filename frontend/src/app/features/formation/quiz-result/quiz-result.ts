@@ -7,7 +7,7 @@ import { DatePipe } from '@angular/common';
   selector: 'app-quiz-result',
   imports: [RouterLink, DatePipe],
   templateUrl: './quiz-result.html',
-  styleUrl: '../formation.css',
+  styleUrls: ['../formation.css', '../formation-progression.css'],
 })
 export class QuizResult implements OnInit {
   private service = inject(FormationService);

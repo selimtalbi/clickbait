@@ -145,4 +145,49 @@ async function setCompanyStatus(id, statut) {
   }
 }
 
-module.exports = { createCompany, listCompanies, getCompany, updateCompany, setCompanyStatus, ValidationError };
+async function deleteCompany(id, confirmationNom) {
+  // 1. Retrieve the company
+  const entreprise = await prisma.entreprise.findUnique({
+    where: { id },
+    select: { id: true, nom: true },
+  });
+
+  if (!entreprise) {
+    throw new ValidationError(404, 'Entreprise introuvable.');
+  }
+
+  // 2. Require explicit confirmation using the exact company name
+  if (
+    typeof confirmationNom !== 'string' ||
+    confirmationNom.trim() !== entreprise.nom
+  ) {
+    throw new ValidationError(
+      400,
+      "Le nom saisi ne correspond pas au nom de l'entreprise."
+    );
+  }
+
+  // 3. Permanently delete the company
+  try {
+    await prisma.entreprise.delete({
+      where: { id },
+    });
+
+    return entreprise;
+  } catch (err) {
+    if (err.code === 'P2025') {
+      throw new ValidationError(404, 'Entreprise introuvable.');
+    }
+
+    throw err;
+  }
+}
+module.exports = {
+  createCompany,
+  listCompanies,
+  getCompany,
+  updateCompany,
+  setCompanyStatus,
+  deleteCompany,
+  ValidationError
+};

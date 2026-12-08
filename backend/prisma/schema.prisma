@@ -67,11 +67,12 @@ model Utilisateur {
   entrepriseId  Int? // null pour l'admin plateforme
   departementId Int?
 
-  entreprise  Entreprise?     @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
-  departement Departement?    @relation(fields: [departementId], references: [id], onDelete: SetNull)
-  envois      Envoi[]
-  logs        Log[]
-  tentatives  TentativeQuiz[]
+  entreprise   Entreprise?          @relation(fields: [entrepriseId], references: [id], onDelete: Cascade)
+  departement  Departement?         @relation(fields: [departementId], references: [id], onDelete: SetNull)
+  envois       Envoi[]
+  logs         Log[]
+  tentatives   TentativeQuiz[]
+  progressions ProgressionSection[]
 
   @@map("utilisateurs")
 }
@@ -91,12 +92,12 @@ model ModeleEmail {
 }
 
 model Campagne {
-  id            Int            @id @default(autoincrement())
-  entrepriseId  Int
-  modeleEmailId Int
-  nom           String
-  statut        StatutCampagne @default(BROUILLON)
-  creeLe        DateTime       @default(now())
+  id                Int            @id @default(autoincrement())
+  entrepriseId      Int
+  modeleEmailId     Int
+  nom               String
+  statut            StatutCampagne @default(BROUILLON)
+  creeLe            DateTime       @default(now())
   dateLancement     DateTime? // date d'envoi réelle
   dateProgrammation DateTime? // date et heure prévues (US28)
 
@@ -121,7 +122,7 @@ model Envoi {
   dateClic      DateTime?
 
   campagne    Campagne    @relation(fields: [campagneId], references: [id], onDelete: Cascade)
-  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
 
   @@unique([campagneId, utilisateurId])
   @@map("envois")
@@ -148,10 +149,24 @@ model Section {
   contenu String
   ordre   Int
 
-  cours Cours @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  cours        Cours                @relation(fields: [coursId], references: [id], onDelete: Cascade)
+  progressions ProgressionSection[]
 
   @@unique([coursId, ordre])
   @@map("sections")
+}
+
+model ProgressionSection {
+  utilisateurId Int
+  sectionId     Int
+  dateTerminee  DateTime @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  section     Section     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, sectionId])
+  @@index([sectionId])
+  @@map("progressions_section")
 }
 
 model Quiz {

@@ -1,0 +1,93 @@
+<header class="head">
+  <div class="intro">
+    <span class="badge"><i class="dot"></i>Plateforme • Supervision</span>
+    <h1>Activité des entreprises</h1>
+    <p>Repérez les entreprises actives et les campagnes en cours pour détecter un usage anormal.</p>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn-out" (click)="charger()" [disabled]="chargement()"><span class="ms">refresh</span>Actualiser</button>
+    <a class="btn-add" routerLink="/admin/entreprises"><span class="ms">domain</span>Entreprises</a>
+    <a class="btn-out" routerLink="/admin/journal"><span class="ms">history</span>Journal</a>
+    <a class="btn-out" routerLink="/admin/stats"><span class="ms">monitoring</span>Statistiques</a>
+    <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
+  </div>
+</header>
+
+@if (chargement()) {
+  <div class="list" aria-busy="true" aria-live="polite">
+    @for (i of [1, 2, 3]; track i) { <div class="row skeleton"></div> }
+  </div>
+} @else if (erreur()) {
+  <div class="pod pod-coral" role="alert">
+    <span class="ms">error</span><span>{{ erreur() }}</span>
+    <button type="button" class="btn-ghost" (click)="charger()">Réessayer</button>
+  </div>
+} @else if (data(); as d) {
+  <section>
+    <div class="sec-head">
+      <h2>Activité par entreprise</h2>
+      <button type="button" class="btn-out sort" (click)="basculerTri()">
+        <span class="ms">{{ tri() === 'recente' ? 'arrow_downward' : 'arrow_upward' }}</span>
+        Dernière activité : {{ tri() === 'recente' ? 'la plus récente' : 'la plus ancienne' }}
+      </button>
+    </div>
+
+    @if (lignes().length === 0) {
+      <div class="empty"><span class="ms">domain</span><h2>Aucune entreprise</h2><p>Les entreprises apparaîtront ici.</p></div>
+    } @else {
+      <ul class="list">
+        @for (e of lignes(); track e.id; let i = $index) {
+          <li class="row activ">
+            <div class="id">
+              <span [class]="'avatar c' + (i % 4)">{{ initiales(e.nom) }}</span>
+              <div class="who"><strong>{{ e.nom }}</strong></div>
+            </div>
+            <div class="cell">
+              <span class="label">Statut</span>
+              <span class="st" [class.susp]="e.statut === 'SUSPENDUE'"><i class="sdot"></i>{{ e.statut === 'ACTIVE' ? 'Active' : 'Suspendue' }}</span>
+            </div>
+            <div class="cell">
+              <span class="label">Dernière activité</span>
+              <span class="val">{{ relative(e.derniereActivite) }}</span>
+              @if (e.derniereActivite) { <span class="sub">{{ date(e.derniereActivite) }}</span> }
+            </div>
+            <div class="cell">
+              <span class="label">Campagnes en cours</span>
+              <span class="cnt" [class.on]="e.campagnesEnCours > 0">{{ e.campagnesEnCours }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Campagnes en cours</h2></div>
+    @if (d.campagnesEnCours.length === 0) {
+      <div class="empty"><span class="ms">campaign</span><h2>Aucune campagne en cours</h2><p>Les campagnes lancées apparaîtront ici.</p></div>
+    } @else {
+      <ul class="list">
+        @for (c of d.campagnesEnCours; track c.id) {
+          <li class="row camp">
+            <div class="id">
+              <span class="avatar c3"><span class="ms">campaign</span></span>
+              <div class="who"><strong>{{ c.nom }}</strong></div>
+            </div>
+            <div class="cell">
+              <span class="label">Entreprise</span>
+              <span class="val">{{ c.entrepriseNom }}</span>
+            </div>
+            <div class="cell">
+              <span class="label">Statut</span>
+              <span class="st live"><i class="sdot"></i>En cours</span>
+            </div>
+            <div class="cell">
+              <span class="label">Lancée le</span>
+              <span class="val">{{ c.dateLancement ? date(c.dateLancement) : '—' }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

@@ -61,6 +61,333 @@ a.btn-out{text-decoration:none}
 .dlg-actions{display:flex;justify-content:flex-end;gap:.75rem}
 .dlg-actions button:disabled{opacity:.6;cursor:not-allowed}
 
+/* US08 - Permanent company deletion */
+
+.acts {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.delete {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: #ffdad4;
+  color: #ae3123;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.delete:hover {
+  background: #ffc4b9;
+}
+
+.delete-dialog {
+  width: min(30rem, 100%);
+}
+
+.delete-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background: #ffdad4;
+  color: #ae3123;
+}
+
+.delete-icon .ms {
+  font-size: 1.8rem;
+}
+
+.delete-dialog h2 {
+  font-size: 1.4rem;
+  line-height: 1.35;
+}
+
+.delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  margin: 1rem 0 1.25rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #fff0ed;
+  color: #ae3123;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.delete-warning .ms {
+  flex: none;
+}
+
+.confirm-label {
+  display: block;
+  margin-bottom: .5rem;
+  color: var(--primary);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.confirm-input {
+  width: 100%;
+  height: 3rem;
+  box-sizing: border-box;
+  padding: 0 1rem;
+  border: 2px solid rgba(15, 76, 92, .2);
+  border-radius: .9rem;
+  background: #fff;
+  color: var(--primary);
+  font: 500 .9rem 'Plus Jakarta Sans', sans-serif;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.confirm-input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(15, 76, 92, .1);
+}
+
+.confirm-input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: #ae3123;
+  color: #fff;
+  font: 700 .8125rem 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background: #84251b;
+}
+
+.btn-delete:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.btn-delete:focus-visible,
+.delete:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+/* =========================================
+   US08 - Permanent company deletion
+   ========================================= */
+
+/* Delete action */
+.delete {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: #ffdad4;
+  color: #ae3123;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.delete:hover {
+  background: #ffc4b9;
+}
+
+/* Dialog */
+.delete-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 2rem 2.25rem;
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(0, 35, 43, .18);
+}
+
+/* Warning icon */
+.delete-icon {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 1.5rem;
+  border-radius: 1.1rem;
+  background: #fff0ed;
+  color: #ae3123;
+}
+
+.delete-icon .ms {
+  font-size: 1.65rem;
+}
+
+/* Heading */
+.delete-dialog h2 {
+  margin: 0 0 .85rem;
+  color: #003441;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Description */
+.delete-dialog > p {
+  margin: 0;
+  color: #62696b;
+  font-size: .9rem;
+  line-height: 1.7;
+}
+
+.delete-dialog > p strong {
+  color: #343b3d;
+  font-weight: 700;
+}
+
+/* Warning information panel */
+.delete-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+  margin: 1.5rem 0 1.75rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid #f9ded8;
+  border-radius: 1rem;
+  background: #fff6f3;
+  color: #a43c30;
+  font-size: .82rem;
+  line-height: 1.65;
+}
+
+.delete-warning .ms {
+  flex: none;
+  margin-top: .1rem;
+  font-size: 1.1rem;
+}
+
+/* Confirmation label */
+.confirm-label {
+  display: block;
+  margin-bottom: .65rem;
+  color: #003441;
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Confirmation input */
+.confirm-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 3.2rem;
+  padding: 0 1.1rem;
+  border: 1.5px solid #d6dfdf;
+  border-radius: .9rem;
+  background: #fff;
+  color: #003441;
+  font: 500 .9rem 'Plus Jakarta Sans', sans-serif;
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.confirm-input::placeholder {
+  color: #a0a8a9;
+}
+
+.confirm-input:focus {
+  border-color: #0f4c5c;
+  box-shadow: 0 0 0 3px rgba(15, 76, 92, .09);
+}
+
+.confirm-input:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Error message */
+.delete-dialog .pod-coral {
+  margin-top: .85rem;
+}
+
+/* Footer actions */
+.delete-dialog .dlg-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+
+/* Delete button */
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 3rem;
+  padding: 0 1.35rem;
+  border: 0;
+  border-radius: 9999px;
+  background: #ae3123;
+  color: #fff;
+  font: 700 .8rem 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: background .2s ease, opacity .2s ease;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background: #84251b;
+}
+
+.btn-delete:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* Keyboard accessibility */
+.btn-delete:focus-visible,
+.delete:focus-visible,
+.confirm-input:focus-visible {
+  outline: 3px solid #0f4c5c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .delete-dialog {
+    padding: 1.5rem;
+    border-radius: 1.4rem;
+  }
+
+  .delete-dialog h2 {
+    font-size: 1.25rem;
+  }
+
+  .delete-dialog .dlg-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .delete-dialog .dlg-actions button {
+    width: 100%;
+  }
+}
 @keyframes pulse{50%{opacity:.35}}@keyframes shimmer{to{background-position:-200% 0}}
 @media (max-width:900px){.row{grid-template-columns:1fr 1fr;padding:1.25rem}.id{grid-column:1/-1}.pager{justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

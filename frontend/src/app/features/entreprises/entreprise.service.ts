@@ -54,4 +54,12 @@ export class EntrepriseService {
   changerStatut(id: number, statut: 'ACTIVE' | 'SUSPENDUE') {
     return this.http.patch<Omit<Entreprise, 'nombreEmployes'>>(`${this.url}/${id}/statut`, { statut });
   }
+  supprimer(id: number, confirmationNom: string) {
+    return this.http.delete<{
+      message: string;
+      entrepriseId: number;
+    }>(`${this.url}/${id}`, {
+      body: { confirmationNom },
+    });
+  }
 }

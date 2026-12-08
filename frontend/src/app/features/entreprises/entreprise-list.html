@@ -1,3 +1,4 @@
+
 <header class="head">
   <div class="intro">
     <span class="badge"><i class="dot"></i>Plateforme • Clients</span>
@@ -11,6 +12,7 @@
     <a class="btn-add" routerLink="/admin/entreprises/nouvelle"><span class="ms">add_business</span>Nouvelle entreprise</a>
     <a class="btn-out" routerLink="/admin/journal"><span class="ms">history</span>Journal</a>
     <a class="btn-out" routerLink="/admin/stats"><span class="ms">monitoring</span>Statistiques</a>
+    <a class="btn-out" routerLink="/admin/activite"><span class="ms">visibility</span>Activité</a>
     <button type="button" class="btn-out" (click)="deconnecter()"><span class="ms">logout</span>Se déconnecter</button>
   </div>
 </header>
@@ -55,13 +57,36 @@
           <span class="val">{{ formatDate(e.dateCreation) }}</span>
         </div>
         <div class="acts">
-          <button type="button" class="tog" [class.on]="e.statut === 'SUSPENDUE'"
-                  [attr.aria-label]="(e.statut === 'ACTIVE' ? 'Désactiver ' : 'Réactiver ') + e.nom"
-                  [title]="e.statut === 'ACTIVE' ? 'Désactiver' : 'Réactiver'"
-                  (click)="demander(e)">
-            <span class="ms">{{ e.statut === 'ACTIVE' ? 'block' : 'check_circle' }}</span>
+          <!-- US07: Suspend / Reactivate -->
+          <button
+            type="button"
+            class="tog"
+            [class.on]="e.statut === 'SUSPENDUE'"
+            [attr.aria-label]="(e.statut === 'ACTIVE' ? 'Désactiver ' : 'Réactiver ') + e.nom"
+            [title]="e.statut === 'ACTIVE' ? 'Désactiver' : 'Réactiver'"
+            (click)="demander(e)">
+            <span class="ms">
+              {{ e.statut === 'ACTIVE' ? 'block' : 'check_circle' }}
+            </span>
           </button>
-          <a class="edit" [routerLink]="['/admin/entreprises', e.id, 'modifier']" [attr.aria-label]="'Modifier ' + e.nom"><span class="ms">edit</span></a>
+
+          <!-- Existing edit action -->
+          <a
+            class="edit"
+            [routerLink]="['/admin/entreprises', e.id, 'modifier']"
+            [attr.aria-label]="'Modifier ' + e.nom">
+            <span class="ms">edit</span>
+          </a>
+
+          <!-- US08: Permanently delete -->
+          <button
+            type="button"
+            class="delete"
+            [attr.aria-label]="'Supprimer définitivement ' + e.nom"
+            title="Supprimer définitivement"
+            (click)="demanderSuppression(e)">
+            <span class="ms">delete</span>
+          </button>
         </div>
       </li>
     }
@@ -94,6 +119,89 @@
         <button type="button" class="btn-out" (click)="annuler()" [disabled]="enCours()">Annuler</button>
         <button type="button" class="btn-add" (click)="confirmer()" [disabled]="enCours()">
           {{ enCours() ? 'Patientez…' : (c.statut === 'ACTIVE' ? 'Désactiver' : 'Réactiver') }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+<!-- US08: Permanent company deletion -->
+@if (aSupprimer(); as c) {
+  <div
+    class="overlay"
+    (click)="annulerSuppression()">
+
+    <div
+      class="dialog delete-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+      aria-describedby="delete-description"
+      (click)="$event.stopPropagation()">
+
+      <div class="delete-icon">
+        <span class="ms">warning</span>
+      </div>
+
+      <h2 id="delete-title">
+        Supprimer définitivement cette entreprise ?
+      </h2>
+
+      <p id="delete-description">
+        Vous êtes sur le point de supprimer
+        <strong>{{ c.nom }}</strong>.
+        Cette action est irréversible.
+      </p>
+
+      <div class="delete-warning">
+        <span class="ms">info</span>
+        <span>
+          Tous les managers, employés, départements,
+          campagnes et données associées seront supprimés.
+        </span>
+      </div>
+
+      <label class="confirm-label" for="confirmation-nom">
+        Pour confirmer, saisissez le nom exact de l'entreprise :
+      </label>
+
+      <input
+        id="confirmation-nom"
+        type="text"
+        class="confirm-input"
+        [value]="confirmationNom()"
+        (input)="confirmationNom.set($any($event.target).value)"
+        [placeholder]="c.nom"
+        autocomplete="off"
+        spellcheck="false"
+        [disabled]="suppressionEnCours()">
+
+      @if (erreurSuppression()) {
+        <p class="pod pod-coral" role="alert">
+          <span class="ms">error</span>
+          {{ erreurSuppression() }}
+        </p>
+      }
+
+      <div class="dlg-actions">
+        <button
+          type="button"
+          class="btn-out"
+          (click)="annulerSuppression()"
+          [disabled]="suppressionEnCours()">
+          Annuler
+        </button>
+
+        <button
+          type="button"
+          class="btn-delete"
+          (click)="confirmerSuppression()"
+          [disabled]="!nomConfirmationValide() || suppressionEnCours()">
+
+          <span class="ms">delete</span>
+
+          {{ suppressionEnCours()
+            ? 'Suppression…'
+            : 'Supprimer définitivement' }}
         </button>
       </div>
     </div>

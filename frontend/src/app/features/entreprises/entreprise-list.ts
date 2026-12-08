@@ -28,6 +28,11 @@ export class EntrepriseList implements OnInit {
   aConfirmer = signal<Entreprise | null>(null);
   enCours = signal(false);
   erreurAction = signal('');
+  // US08 - Suppression définitive
+  aSupprimer = signal<Entreprise | null>(null);
+  confirmationNom = signal('');
+  suppressionEnCours = signal(false);
+  erreurSuppression = signal('');
 
   entreprises = signal<Entreprise[]>([]);
   page = signal(1);
@@ -36,7 +41,11 @@ export class EntrepriseList implements OnInit {
   chargement = signal(true);
   erreur = signal('');
   pages = computed(() => buildPages(this.page(), this.totalPages()));
-
+  nomConfirmationValide = computed(() => {
+    const entreprise = this.aSupprimer();
+    return !!entreprise &&
+      this.confirmationNom().trim() === entreprise.nom;
+  });
   ngOnInit() { this.charger(1); }
 
   charger(p: number) {
@@ -99,4 +108,71 @@ export class EntrepriseList implements OnInit {
       },
     });
   }
+// US08 - Open deletion confirmation
+demanderSuppression(e: Entreprise) {
+  this.erreurSuppression.set('');
+  this.confirmationNom.set('');
+  this.aSupprimer.set(e);
+}
+
+// US08 - Cancel deletion
+annulerSuppression() {
+  if (!this.suppressionEnCours()) {
+    this.aSupprimer.set(null);
+    this.confirmationNom.set('');
+    this.erreurSuppression.set('');
+  }
+}
+
+// US08 - Permanently delete company
+confirmerSuppression() {
+  const entreprise = this.aSupprimer();
+
+  if (!entreprise || !this.nomConfirmationValide()) {
+    return;
+  }
+
+  this.suppressionEnCours.set(true);
+  this.erreurSuppression.set('');
+
+  this.service.supprimer(
+    entreprise.id,
+    this.confirmationNom()
+  ).subscribe({
+    next: () => {
+      const nouveauTotal = Math.max(0, this.total() - 1);
+
+      const nouvellesPages = Math.max(
+        1,
+        Math.ceil(nouveauTotal / 10)
+      );
+
+      this.total.set(nouveauTotal);
+      this.totalPages.set(nouvellesPages);
+
+      this.suppressionEnCours.set(false);
+      this.aSupprimer.set(null);
+      this.confirmationNom.set('');
+
+      // If the deleted company was the last item on this page,
+      // move to the previous page.
+      if (this.entreprises().length === 1 && this.page() > 1) {
+        this.charger(Math.min(this.page() - 1, nouvellesPages));
+      } else {
+        this.entreprises.update((liste) =>
+          liste.filter((e) => e.id !== entreprise.id)
+        );
+      }
+    },
+
+    error: (err: HttpErrorResponse) => {
+      this.suppressionEnCours.set(false);
+
+      this.erreurSuppression.set(
+        err.error?.message ??
+        'Impossible de supprimer cette entreprise. Réessayez.'
+      );
+    },
+  });
+}
 }
