@@ -8,6 +8,16 @@ interface TokenPayload {
   exp: number;
 }
 
+export interface ProfilUtilisateur {
+  id: number;
+  prenom: string;
+  nom: string;
+  email: string;
+  role: string;
+  mdpTemporaire: boolean;
+  departement: string | null; // nom du département, null si non affecté
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -38,9 +48,11 @@ export class AuthService {
         }
     }
     profil() {
-    return this.http.get<{ id: number; prenom: string; nom: string; email: string; role: string; mdpTemporaire: boolean }>(
-        `${this.url}/me`
-    );
+    return this.http.get<ProfilUtilisateur>(`${this.url}/me`);
+    }
+    // US03 : modifier nom, prénom et email
+    modifierProfil(data: { prenom: string; nom: string; email: string }) {
+    return this.http.put<ProfilUtilisateur>(`${this.url}/profil`, data);
     }
     getRole() {
         return this.getCurrentUser()?.role ?? null;

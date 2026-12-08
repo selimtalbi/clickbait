@@ -9,11 +9,54 @@
       <span class="role">{{ libelleRole() }}</span>
     </div>
 
-    <dl class="infos">
-      <div class="ligne"><dt>Prénom</dt><dd>{{ u.prenom }}</dd></div>
-      <div class="ligne"><dt>Nom</dt><dd>{{ u.nom }}</dd></div>
-      <div class="ligne"><dt>Adresse e-mail</dt><dd>{{ u.email }}</dd></div>
+    @if (succes()) { <p class="succes" role="status">{{ succes() }}</p> }
+
+    @if (edition()) {
+      <form class="formulaire" [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+        <div class="champ">
+          <label for="prenom">Prénom</label>
+          <input id="prenom" type="text" formControlName="prenom" autocomplete="given-name" maxlength="100"
+                 [attr.aria-invalid]="messageChamp('prenom') ? true : null" aria-describedby="err-prenom" />
+          <small id="err-prenom" class="erreur-champ" role="alert">{{ messageChamp('prenom') }}</small>
+        </div>
+        <div class="champ">
+          <label for="nom">Nom</label>
+          <input id="nom" type="text" formControlName="nom" autocomplete="family-name" maxlength="100"
+                 [attr.aria-invalid]="messageChamp('nom') ? true : null" aria-describedby="err-nom" />
+          <small id="err-nom" class="erreur-champ" role="alert">{{ messageChamp('nom') }}</small>
+        </div>
+        <div class="champ">
+          <label for="email">Adresse e-mail</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="254"
+                 [attr.aria-invalid]="messageChamp('email') ? true : null" aria-describedby="err-email" />
+          <small id="err-email" class="erreur-champ" role="alert">{{ messageChamp('email') }}</small>
+        </div>
+
+        @if (erreurFormulaire()) { <p class="etat etat--err" role="alert">{{ erreurFormulaire() }}</p> }
+
+        <div class="boutons">
+          <button type="button" class="btn btn--doux" (click)="annuler()" [disabled]="enregistrement()">Annuler</button>
+          <button type="submit" class="btn btn--principal" [disabled]="enregistrement()">
+            {{ enregistrement() ? 'Enregistrement…' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <dl class="infos">
+        <div class="ligne"><dt>Prénom</dt><dd>{{ u.prenom }}</dd></div>
+        <div class="ligne"><dt>Nom</dt><dd>{{ u.nom }}</dd></div>
+        <div class="ligne"><dt>Adresse e-mail</dt><dd>{{ u.email }}</dd></div>
+      </dl>
+    }
+
+    <dl class="infos infos--fixes">
+      <div class="ligne ligne--fixe"><dt>Département</dt><dd>{{ u.departement ?? 'Non affecté' }}</dd></div>
+      <div class="ligne ligne--fixe"><dt>Rôle</dt><dd>{{ libelleRole() }}</dd></div>
     </dl>
+
+    @if (!edition()) {
+      <button type="button" class="btn btn--principal btn--large" (click)="modifier()">Modifier mes informations</button>
+    }
 
     <a class="action" routerLink="mot-de-passe">
       <span class="action__icone" aria-hidden="true">
