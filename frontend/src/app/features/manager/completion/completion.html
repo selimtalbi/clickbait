@@ -1,0 +1,79 @@
+<main class="page">
+  <a class="back" routerLink="/manager">← Tableau de bord</a>
+  <header>
+    <span class="eyebrow"><i></i> Suivi de la formation</span>
+    <h1>Complétion des formations</h1>
+    <p>Un cours est terminé quand l'employé a marqué toutes ses sections comme terminées.</p>
+  </header>
+
+  <div class="filtre">
+    <label for="dep">Département</label>
+    <select id="dep" [value]="departementId() ?? ''" (change)="filtrer($any($event.target).value)" [disabled]="chargement()">
+      <option value="">Toute l'entreprise</option>
+      @for (d of departements(); track d.id) { <option [value]="d.id" [selected]="d.id === departementId()">{{ d.nom }}</option> }
+    </select>
+    @if (departementId() !== null) { <button type="button" class="reset" (click)="filtrer('')">Réinitialiser</button> }
+  </div>
+
+  @if (chargement()) {
+    <div class="panel" aria-busy="true">Chargement…</div>
+  } @else if (erreur()) {
+    <div class="panel error" role="alert">{{ erreur() }} <button type="button" (click)="charger()">Réessayer</button></div>
+  } @else if (resume(); as r) {
+    @if (r.totalEmployes === 0) {
+      <div class="panel vide">
+        <h2>Aucun employé à suivre</h2>
+        <p>{{ r.departement ? 'Ce département ne compte aucun employé actif.' : 'Ajoutez des employés pour suivre leur formation.' }}</p>
+      </div>
+    } @else if (r.cours.length === 0) {
+      <div class="panel vide"><h2>Aucun cours disponible</h2><p>Les cours de la plateforme n'ont pas encore de contenu.</p></div>
+    } @else {
+      <section class="global" aria-label="Taux global">
+        <strong>{{ pourcent(r.global.taux) }}</strong>
+        <span>de complétion {{ r.departement ? 'dans ' + r.departement.nom : 'dans l\'entreprise' }}
+          <small>{{ r.global.termines }} cours terminés sur {{ r.global.possibles }} possibles ({{ r.totalEmployes }} employé(s))</small></span>
+      </section>
+
+      <section class="panel" aria-label="Complétion par cours">
+        @for (c of r.cours; track c.id) {
+          <article class="cours">
+            <div class="ligne">
+              <div class="titre"><strong>{{ c.titre }}</strong><small>{{ c.termines }} sur {{ c.totalEmployes }} employé(s) ont terminé · {{ c.nombreSections }} section(s)</small></div>
+              <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="c.taux ?? 0" [attr.aria-label]="'Complétion ' + c.titre">
+                <span [style.width.%]="c.taux ?? 0"></span>
+              </div>
+              <span class="pct">{{ pourcent(c.taux) }}</span>
+              <button type="button" class="voir" [attr.aria-expanded]="ouvert() === c.id" [disabled]="c.termines === c.totalEmployes" (click)="basculer(c.id)">
+                {{ ouvert() === c.id ? 'Masquer' : 'Qui n\'a pas terminé ?' }}
+              </button>
+            </div>
+
+            @if (ouvert() === c.id) {
+              <div class="detail">
+                @if (detailChargement()) { <p>Chargement…</p> }
+                @else if (detailErreur()) { <p class="error" role="alert">{{ detailErreur() }}</p> }
+                @else if (detail(); as d) {
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>Employé</th><th>Email</th><th>Département</th><th>Avancement</th></tr></thead>
+                      <tbody>
+                        @for (e of d.employes; track e.id) {
+                          <tr>
+                            <td>{{ e.prenom }} {{ e.nom }}</td>
+                            <td>{{ e.email }}</td>
+                            <td>{{ e.departement ?? '—' }}</td>
+                            <td>{{ e.sectionsFaites }} / {{ e.sectionsTotal }} sections</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+  }
+</main>

@@ -1,0 +1,61 @@
+<header class="entete">
+  <h1>Mon suivi</h1>
+  <p>Votre score de risque et l'historique de vos simulations de phishing.</p>
+</header>
+
+@if (chargement()) {
+  <p class="etat" aria-busy="true">Chargement…</p>
+} @else if (erreur()) {
+  <p class="etat etat--err" role="alert">{{ erreur() }} <button type="button" class="lien" (click)="charger()">Réessayer</button></p>
+} @else {
+  @if (risque(); as r) {
+    <section class="carte risque" aria-labelledby="titre-risque">
+      <h2 id="titre-risque">Mon score de risque</h2>
+      @if (r.score === null) {
+        <p class="vide">Pas encore de score : il apparaîtra après votre première simulation reçue ou votre premier quiz.</p>
+      } @else {
+        <div class="score-ligne">
+          <strong class="score" data-testid="score">{{ r.score }}<span class="sur">/100</span></strong>
+          <span class="pastille" [class.faible]="r.niveau === 'FAIBLE'" [class.moyen]="r.niveau === 'MOYEN'" [class.eleve]="r.niveau === 'ELEVE'">{{ libelleNiveau() }}</span>
+        </div>
+        <div class="jauge" role="img" [attr.aria-label]="'Score de risque ' + r.score + ' sur 100, ' + libelleNiveau()">
+          <span class="zone faible" [style.width.%]="r.formule.seuils.moyen"></span>
+          <span class="zone moyen" [style.width.%]="r.formule.seuils.eleve - r.formule.seuils.moyen"></span>
+          <span class="zone eleve" [style.width.%]="100 - r.formule.seuils.eleve"></span>
+          <span class="curseur" [style.left.%]="r.score"></span>
+        </div>
+      }
+      <dl class="composantes">
+        <div><dt>Emails piégés</dt><dd>{{ r.simulations.cliques }} sur {{ r.simulations.recus }} <small>({{ pourcent(r.simulations.tauxClic) }})</small></dd></div>
+        <div><dt>Quiz réussis</dt><dd>{{ r.quiz.reussis }} sur {{ r.quiz.passes }} <small>({{ pourcent(r.quiz.tauxReussite) }})</small></dd></div>
+      </dl>
+      <details class="formule">
+        <summary>Comment ce score est-il calculé ?</summary>
+        <p>{{ r.formule.description }}</p>
+      </details>
+    </section>
+  }
+
+  <section class="carte" aria-labelledby="titre-histo">
+    <div class="tete-carte">
+      <h2 id="titre-histo">Mes simulations</h2>
+      @if (simulations().length) { <small>{{ piegees() }} clic(s) sur {{ simulations().length }} simulation(s)</small> }
+    </div>
+    @for (s of simulations(); track s.id) {
+      <div class="sim">
+        <div>
+          <strong>{{ s.campagne }}</strong>
+          <small>Reçu le {{ s.dateReception | date: 'dd/MM/yyyy à HH:mm' }}</small>
+        </div>
+        <span class="pastille" [class.eleve]="s.clique" [class.faible]="!s.clique">
+          {{ s.clique ? 'Vous avez cliqué' : 'Bien vu, pas de clic' }}
+        </span>
+      </div>
+    } @empty {
+      <p class="vide">Vous n'avez pas encore reçu de simulation.</p>
+    }
+    @if (piegees() > 0) {
+      <a class="aide" routerLink="/employe/formations">Revoir les cours pour mieux reconnaître ces emails →</a>
+    }
+  </section>
+}
