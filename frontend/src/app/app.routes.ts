@@ -1,6 +1,5 @@
 import { Routes, Route } from '@angular/router';
 import { Login } from './features/auth/pages/login/login';
-import { Home } from './features/home/home/home';
 import { roleGuard } from './core/guards/role-guard';
 import { guestGuard } from './core/guards/guest-guard-guard';
 import { ManagerLayout } from './shared/layout/manager-layout/manager-layout';
@@ -29,7 +28,7 @@ const profilRoute: Route = {
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [guestGuard] },
-  
+
   // US25 : page PUBLIQUE, volontairement sans garde. L'employé clique depuis
   // son email sans être connecté. Prévenir Anas avant de toucher cette ligne.
   {
@@ -73,16 +72,19 @@ export const routes: Routes = [
     component: ManagerLayout,
     canActivate: [roleGuard('MANAGER')],
     children: [
-      { path: '', pathMatch: 'full', component: Home, data: { title: 'MANAGER SPACE' } },
+      { path: '', pathMatch: 'full', loadComponent: () => import('./features/manager/dashboard/dashboard').then(m => m.Dashboard) }, // US44
       { path: 'modeles', component: Modeles }, // US21
       { path: 'campagnes/nouvelle', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US22
       { path: 'campagnes/:id/modifier', loadComponent: () => import('./features/manager/campagnes/nouvelle-campagne').then(m => m.NouvelleCampagne) }, // US26
+      { path: 'campagnes/evolution', loadComponent: () => import('./features/manager/campagnes/evolution').then(m => m.Evolution) }, // US34
       { path: 'campagnes', component: Campagnes }, // US23
       { path: 'campagnes/:id/resultats', component: Resultats },
+      { path: 'rapports', loadComponent: () => import('./features/manager/rapports/rapports').then(m => m.Rapports) },
       { path: 'departements', loadComponent: () => import('./features/manager/departements/departements').then(m => m.Departements) },
       { path: 'affectation', loadComponent: () => import('./features/manager/affectation/affectation').then(m => m.Affectation) },
       { path: 'employes', loadComponent: () => import('./features/manager/employes/employes').then(m => m.Employes) },
-      { path: 'managers', loadComponent: () => import('./features/manager/managers/managers').then(m => m.Managers) }, 
+      { path: 'managers', loadComponent: () => import('./features/manager/managers/managers').then(m => m.Managers) },
+
       profilRoute, // /manager/profile et /manager/profile/mot-de-passe
     ],
   },
