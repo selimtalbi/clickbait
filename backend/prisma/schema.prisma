@@ -122,7 +122,7 @@ model Envoi {
   dateClic      DateTime?
 
   campagne    Campagne    @relation(fields: [campagneId], references: [id], onDelete: Cascade)
-  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
 
   @@unique([campagneId, utilisateurId])
   @@map("envois")
