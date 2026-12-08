@@ -89,3 +89,35 @@ exports.changeStatus = async (req, res) => {
     return res.status(500).json({ message: 'Erreur serveur.' });
   }
 };
+exports.delete = async (req, res) => {
+  try {
+    const id = parseId(req, res);
+    if (id === null) return;
+
+    const entreprise = await service.deleteCompany(
+      id,
+      req.body?.confirmationNom
+    );
+
+    // Preserve the administrator's audit history
+    await journaliser(req.user.id, 'ENTREPRISE_SUPPRIMEE');
+
+    return res.status(200).json({
+      message: 'Entreprise supprimée définitivement.',
+      entrepriseId: entreprise.id,
+    });
+
+  } catch (err) {
+    if (err instanceof service.ValidationError) {
+      return res.status(err.status).json({
+        message: err.message,
+      });
+    }
+
+    console.error(err);
+
+    return res.status(500).json({
+      message: 'Erreur serveur lors de la suppression.',
+    });
+  }
+};
