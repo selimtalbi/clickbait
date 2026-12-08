@@ -22,14 +22,39 @@
   pointer-events: none;
   overflow: hidden;
 }
+
 .blob {
   position: absolute;
   border-radius: 9999px;
   filter: blur(64px);
 }
-.blob-1 { top: -8rem; left: 10rem; width: 24rem; height: 24rem; background: var(--cb-mint); opacity: 0.25; }
-.blob-2 { top: 33%; right: 2.5rem; width: 30rem; height: 30rem; background: var(--cb-yellow); opacity: 0.2; }
-.blob-3 { bottom: -6rem; left: 33%; width: 26rem; height: 26rem; background: var(--cb-coral-soft); opacity: 0.3; }
+
+.blob-1 {
+  top: -8rem;
+  left: 10rem;
+  width: 24rem;
+  height: 24rem;
+  background: var(--cb-mint);
+  opacity: 0.25;
+}
+
+.blob-2 {
+  top: 33%;
+  right: 2.5rem;
+  width: 30rem;
+  height: 30rem;
+  background: var(--cb-yellow);
+  opacity: 0.2;
+}
+
+.blob-3 {
+  bottom: -6rem;
+  left: 33%;
+  width: 26rem;
+  height: 26rem;
+  background: var(--cb-coral-soft);
+  opacity: 0.3;
+}
 
 /* ---------- Barre latérale : collée à gauche, pleine hauteur ---------- */
 .rail {
@@ -49,6 +74,7 @@
   border-right: 1px solid var(--cb-rail-border);
   transition: width 0.3s ease-out, box-shadow 0.3s ease-out;
 }
+
 /* Ouverte au survol (ou au clavier) : elle recouvre la page, le contenu ne bouge pas */
 .rail:hover,
 .rail:focus-within {
@@ -66,8 +92,9 @@
   pointer-events: none;
   transition: opacity 0.3s;
 }
-.rail:hover ~ .scrim,
-.rail:focus-within ~ .scrim {
+
+.rail:hover~.scrim,
+.rail:focus-within~.scrim {
   opacity: 1;
   pointer-events: auto;
 }
@@ -82,6 +109,7 @@
   margin-bottom: 24px;
   overflow: hidden;
 }
+
 .brand-logo {
   width: 40px;
   height: 40px;
@@ -89,6 +117,7 @@
   border-radius: 12px;
   object-fit: contain;
 }
+
 .brand-text {
   display: flex;
   flex-direction: column;
@@ -97,6 +126,7 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
+
 .brand-name {
   font-family: var(--cb-font-title);
   font-size: 20px;
@@ -104,6 +134,7 @@
   font-weight: 700;
   color: var(--cb-primary);
 }
+
 .brand-sub {
   font-size: 12px;
   line-height: 16px;
@@ -119,6 +150,7 @@
   width: 100%;
   padding: 0 10px;
 }
+
 .item {
   display: flex;
   align-items: center;
@@ -135,18 +167,22 @@
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
+
 .item:hover:not(.disabled):not(.profile) {
   background: var(--cb-surface-high);
   color: var(--cb-text);
 }
+
 .item:focus-visible {
   outline: 2px solid var(--cb-primary-container);
   outline-offset: -2px;
 }
+
 .item.disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
 .item.profile {
   cursor: default;
 }
@@ -161,6 +197,7 @@
   border-radius: 9999px;
   transition: background 0.2s, color 0.2s;
 }
+
 .icon-wrap .material-symbols-outlined {
   font-size: 22px;
 }
@@ -170,6 +207,7 @@
   color: var(--cb-text);
   font-weight: 700;
 }
+
 .item.active .icon-wrap {
   background: var(--cb-coral);
   color: #fff;
@@ -185,6 +223,7 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
+
 .rail:hover :is(.label, .brand-text, .profile-text),
 .rail:focus-within :is(.label, .brand-text, .profile-text) {
   opacity: 1;
@@ -198,9 +237,11 @@
   width: 100%;
   padding: 16px 10px 0;
 }
+
 .rail-bottom .item {
   height: 44px;
 }
+
 .avatar {
   display: flex;
   align-items: center;
@@ -212,9 +253,11 @@
   background: var(--cb-primary);
   color: var(--cb-on-primary);
 }
+
 .avatar .material-symbols-outlined {
   font-size: 18px;
 }
+
 .profile-text {
   display: flex;
   flex-direction: column;
@@ -224,11 +267,13 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
+
 .profile-name {
   font-size: 14px;
   font-weight: 600;
   color: var(--cb-text);
 }
+
 .profile-sub {
   margin-top: 2px;
   font-size: 12px;
@@ -245,11 +290,13 @@
   min-height: 100vh;
   padding-left: 72px;
 }
+
 main {
   flex: 1;
   width: 100%;
   padding: 2.5rem;
 }
+
 @media (min-width: 1024px) {
   main {
     padding: 3rem;
@@ -258,9 +305,12 @@ main {
 
 /* ---------- Mobile, tablette et écrans tactiles : bouton ☰ + barre latérale en tiroir ----------
    Au-dessus de 1024 px avec une souris, rien ne change (barre latérale au survol). */
-.topbar { display: none; }
+.topbar {
+  display: none;
+}
 
-@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+@media (max-width: 1023px),
+(hover: none) and (pointer: coarse) {
   .topbar {
     position: fixed;
     top: 0;
@@ -275,6 +325,7 @@ main {
     background: var(--cb-rail);
     border-bottom: 1px solid var(--cb-rail-border);
   }
+
   .menu-btn {
     display: grid;
     place-items: center;
@@ -286,8 +337,18 @@ main {
     color: var(--cb-primary);
     cursor: pointer;
   }
-  .menu-btn .material-symbols-outlined { font-size: 26px; }
-  .topbar-logo { width: 32px; height: 32px; border-radius: 10px; object-fit: contain; }
+
+  .menu-btn .material-symbols-outlined {
+    font-size: 26px;
+  }
+
+  .topbar-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+
   .topbar-title {
     font-family: var(--cb-font-title);
     font-size: 18px;
@@ -307,6 +368,7 @@ main {
     visibility: hidden;
     transition: transform 0.28s ease-out, visibility 0s linear 0.28s;
   }
+
   .rail.ouvert,
   .rail.ouvert:hover,
   .rail.ouvert:focus-within {
@@ -315,15 +377,69 @@ main {
     box-shadow: 12px 0 32px rgba(15, 76, 92, 0.18);
     transition: transform 0.28s ease-out, visibility 0s;
   }
-  .rail :is(.label, .brand-text, .profile-text) { opacity: 1; }
 
-  .rail:hover ~ .scrim,
-  .rail:focus-within ~ .scrim { opacity: 0; pointer-events: none; }
-  .rail.ouvert ~ .scrim { opacity: 1; pointer-events: auto; }
+  .rail :is(.label, .brand-text, .profile-text) {
+    opacity: 1;
+  }
 
-  .content { padding-left: 0; padding-top: 56px; }
-  main { padding: 1.25rem 1rem; }
+  .rail:hover~.scrim,
+  .rail:focus-within~.scrim {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .rail.ouvert~.scrim {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .content {
+    padding-left: 0;
+    padding-top: 56px;
+  }
+
+  main {
+    padding: 1.25rem 1rem;
+  }
 }
+
 @media (min-width: 640px) and (max-width: 1023px) {
-  main { padding: 1.75rem 1.5rem; }
+  main {
+    padding: 1.75rem 1.5rem;
+  }
+}
+
+/* La barre défile si l'écran est trop court (le bouton « Se déconnecter » reste atteignable) */
+.rail {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Écrans bas : on resserre le menu pour que tout tienne sans défiler */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .rail {
+    padding: 12px 0;
+  }
+
+  .nav {
+    gap: 2px;
+  }
+
+  .item {
+    height: 40px;
+  }
+
+  .rail-bottom {
+    padding-top: 8px;
+    gap: 4px;
+  }
+
+  .rail-bottom .item {
+    height: 40px;
+  }
 }

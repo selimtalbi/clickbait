@@ -1,18 +1,41 @@
 const prisma = require('../../lib/prisma');
 const HttpError = require('../../utils/httpError');
 
-// ---------- US35 : cours ----------
+// US40 : un quiz est réussi à partir de 70 %. Même seuil que le rapport PDF (rapports.service.js).
+const SEUIL_REUSSITE = 0.7;
 
-// Liste des cours : titre, durée estimée, description.
-function listerCours() {
-  return prisma.cours.findMany({
-    orderBy: { id: 'asc' },
-    select: { id: true, titre: true, duree: true, description: true },
-  });
+const ratio = (score, total) => (total ? score / total : 0);
+const pourcent = (score, total) => (total ? Math.round((score / total) * 100) : 0);
+
+// ---------- US36 : progression ----------
+
+function calculerProgression(total, terminees) {
+  return { terminees, total, pourcentage: total ? Math.round((terminees / total) * 100) : 0 };
 }
 
-// Un cours avec ses sections ordonnées.
-// On renvoie aussi si un quiz existe et la dernière tentative de l'employé connecté.
+// ---------- US35 : cours (+ US36 : progression par cours) ----------
+
+async function listerCours(utilisateurId) {
+  const cours = await prisma.cours.findMany({
+    orderBy: { id: 'asc' },
+    select: {
+      id: true,
+      titre: true,
+      duree: true,
+      description: true,
+      sections: {
+        select: { id: true, progressions: { where: { utilisateurId }, select: { sectionId: true } } },
+      },
+    },
+  });
+  return cours.map(({ sections, ...c }) => ({
+    ...c,
+    progression: calculerProgression(sections.length, sections.filter((s) => s.progressions.length > 0).length),
+  }));
+}
+
+// Un cours avec ses sections ordonnées, l'état « terminée » de chaque section pour l'employé connecté,
+// et (US39) son meilleur et son dernier score au quiz.
 async function obtenirCours(coursId, utilisateurId) {
   const cours = await prisma.cours.findUnique({
     where: { id: coursId },
@@ -21,28 +44,57 @@ async function obtenirCours(coursId, utilisateurId) {
       titre: true,
       duree: true,
       description: true,
-      sections: { orderBy: { ordre: 'asc' }, select: { id: true, titre: true, contenu: true, ordre: true } },
-      quiz: {
+      sections: {
+        orderBy: { ordre: 'asc' },
         select: {
           id: true,
-          tentatives: {
-            where: { utilisateurId },
-            orderBy: { date: 'desc' },
-            take: 1,
-            select: { id: true },
-          },
+          titre: true,
+          contenu: true,
+          ordre: true,
+          progressions: { where: { utilisateurId }, select: { sectionId: true } },
         },
       },
+      quiz: { select: { id: true } },
     },
   });
   if (!cours) throw new HttpError(404, 'Cours introuvable');
 
-  const { quiz, ...reste } = cours;
+  const { quiz, sections, ...reste } = cours;
+  const sectionsAvecEtat = sections.map(({ progressions, ...s }) => ({ ...s, terminee: progressions.length > 0 }));
+  const resume = quiz ? await resumeTentatives(utilisateurId, quiz.id) : null;
+
   return {
     ...reste,
+    sections: sectionsAvecEtat,
+    progression: calculerProgression(sections.length, sectionsAvecEtat.filter((s) => s.terminee).length),
     quizDisponible: !!quiz,
-    derniereTentativeId: quiz?.tentatives[0]?.id ?? null,
+    derniereTentativeId: resume?.derniere?.id ?? null,
+    meilleure: resume?.meilleure ?? null,
+    derniere: resume?.derniere ?? null,
   };
+}
+
+// US36 : marquer / démarquer une section comme terminée. Idempotent.
+async function marquerSection(coursId, sectionId, utilisateurId, terminee) {
+  if (typeof terminee !== 'boolean') throw new HttpError(400, 'Le champ « terminee » doit être vrai ou faux');
+  const section = await prisma.section.findFirst({ where: { id: sectionId, coursId }, select: { id: true } });
+  if (!section) throw new HttpError(404, 'Section introuvable');
+
+  if (terminee) {
+    await prisma.progressionSection.upsert({
+      where: { utilisateurId_sectionId: { utilisateurId, sectionId } },
+      create: { utilisateurId, sectionId },
+      update: {},
+    });
+  } else {
+    await prisma.progressionSection.deleteMany({ where: { utilisateurId, sectionId } });
+  }
+
+  const [total, nbTerminees] = await Promise.all([
+    prisma.section.count({ where: { coursId } }),
+    prisma.progressionSection.count({ where: { utilisateurId, section: { coursId } } }),
+  ]);
+  return { sectionId, terminee, progression: calculerProgression(total, nbTerminees) };
 }
 
 // ---------- US37 : quiz ----------
@@ -94,7 +146,10 @@ async function soumettreQuiz(coursId, utilisateurId, reponses) {
   const tentative = await prisma.tentativeQuiz.create({
     data: { utilisateurId, quizId: quiz.id, score, total: quiz.questions.length, reponses: choix },
   });
-  return construireResultat(tentative, coursId, quiz.questions);
+  return {
+    ...construireResultat(tentative, coursId, quiz.questions),
+    ...(await resumeTentatives(utilisateurId, quiz.id)),
+  };
 }
 
 // ---------- US38 : résultat ----------
@@ -109,7 +164,10 @@ async function obtenirTentative(tentativeId, utilisateurId) {
   if (!tentative) throw new HttpError(404, 'Résultat introuvable');
   // Un employé ne lit que ses propres résultats.
   if (tentative.utilisateurId !== utilisateurId) throw new HttpError(403, 'Accès interdit');
-  return construireResultat(tentative, tentative.quiz.coursId, tentative.quiz.questions);
+  return {
+    ...construireResultat(tentative, tentative.quiz.coursId, tentative.quiz.questions),
+    ...(await resumeTentatives(utilisateurId, tentative.quizId)),
+  };
 }
 
 function construireResultat(tentative, coursId, questions) {
@@ -132,11 +190,30 @@ function construireResultat(tentative, coursId, questions) {
     coursId,
     score: tentative.score,
     total,
-    pourcentage: total ? Math.round((tentative.score / total) * 100) : 0,
+    pourcentage: pourcent(tentative.score, total),
     date: tentative.date,
     ratees,
   };
 }
+
+// ---------- US39 : meilleur score, dernier score, historique ----------
+
+// Toutes les tentatives de l'employé pour un quiz, de la plus récente à la plus ancienne.
+// « Meilleure » = plus haut pourcentage ; à égalité, la plus récente.
+async function resumeTentatives(utilisateurId, quizId) {
+  const toutes = await prisma.tentativeQuiz.findMany({
+    where: { utilisateurId, quizId, total: { gt: 0 } }, // ignore les anciennes lignes sans total
+    orderBy: [{ date: 'desc' }, { id: 'desc' }],
+    select: { id: true, score: true, total: true, date: true },
+  });
+  const historique = toutes.map((t) => ({ ...t, pourcentage: pourcent(t.score, t.total) }));
+  let meilleure = null;
+  for (const t of historique) {
+    if (!meilleure || ratio(t.score, t.total) > ratio(meilleure.score, meilleure.total)) meilleure = t;
+  }
+  return { meilleure, derniere: historique[0] ?? null, historique };
+}
+
 // Pour la page « Mes résultats »
 const mesTentatives = (userId) =>
   prisma.tentativeQuiz.findMany({
@@ -145,29 +222,30 @@ const mesTentatives = (userId) =>
     include: { quiz: { select: { titre: true, coursId: true } } },
   });
 
-module.exports = { listerCours, obtenirCours, obtenirQuiz, soumettreQuiz, obtenirTentative, construireResultat, mesTentatives };
-
-
-async function resultatTentative(userId, id) {
-  const t = await prisma.tentativeQuiz.findFirst({
-    where: { id, utilisateurId: userId }, // un employé ne voit que ses résultats
-    include: { quiz: { include: { questions: { orderBy: { id: 'asc' } } } } },
+// ---------- US40 : taux de réussite ----------
+// Même règle que le rapport PDF : tentatives valides (total > 0), réussie si score/total >= 70 %.
+async function statistiquesQuiz(utilisateurId) {
+  const tentatives = await prisma.tentativeQuiz.findMany({
+    where: { utilisateurId, total: { gt: 0 } },
+    select: { score: true, total: true },
   });
-  if (!t) return null;
+  const reussies = tentatives.filter((t) => t.score / t.total >= SEUIL_REUSSITE).length;
   return {
-    id: t.id,
-    date: t.date,
-    coursId: t.quiz.coursId,
-    score: t.score,
-    total: t.total,
-    pourcentage: t.total ? Math.round((t.score / t.total) * 100) : 0,
-    questions: t.quiz.questions.map((q, i) => ({
-      enonce: q.enonce,
-      options: q.options,
-      choisie: t.reponses[i],
-      bonneReponse: q.bonneReponse,
-      juste: t.reponses[i] === q.bonneReponse,
-    })),
+    tentatives: tentatives.length,
+    reussies,
+    tauxReussite: tentatives.length === 0 ? null : Math.round((reussies / tentatives.length) * 1000) / 10,
   };
 }
 
+module.exports = {
+  listerCours,
+  obtenirCours,
+  marquerSection,
+  obtenirQuiz,
+  soumettreQuiz,
+  obtenirTentative,
+  construireResultat,
+  resumeTentatives,
+  mesTentatives,
+  statistiquesQuiz,
+};
