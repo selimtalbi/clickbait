@@ -6,9 +6,9 @@ import { Courses } from './courses';
 
 const URL = 'http://localhost:3000/api/formation/cours';
 const COURS = [
-  { id: 1, titre: 'Reconnaître un email de phishing', duree: 10, description: 'Repérer les indices.' },
-  { id: 2, titre: 'Comprendre le phishing', duree: 15, description: 'Formes et cibles.' },
-  { id: 3, titre: 'Se protéger contre le phishing', duree: 20, description: 'Bons réflexes.' },
+  { id: 1, titre: 'Reconnaître un email de phishing', duree: 10, description: 'Repérer les indices.', progression: { terminees: 0, total: 3, pourcentage: 0 } },
+  { id: 2, titre: 'Comprendre le phishing', duree: 15, description: 'Formes et cibles.', progression: { terminees: 0, total: 3, pourcentage: 0 } },
+  { id: 3, titre: 'Se protéger contre le phishing', duree: 20, description: 'Bons réflexes.', progression: { terminees: 0, total: 3, pourcentage: 0 } },
 ];
 
 describe('Courses', () => {
@@ -44,6 +44,21 @@ describe('Courses', () => {
     expect(el.textContent).toContain('45 min au total');
     expect(el.textContent).toContain('Commencer');
     expect(el.textContent).toContain('Se protéger contre le phishing');
+    expect(el.querySelector('.badge-fini')).toBeNull();
+    expect(el.textContent).toContain('0 / 3 terminé(s)');
+  });
+
+  it('indique « Terminé » sur un cours dont toutes les sections sont terminées', async () => {
+    const cours = [{ ...COURS[0], progression: { terminees: 3, total: 3, pourcentage: 100 } }, COURS[1], COURS[2]];
+    http.expectOne(URL).flush(cours);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const badges = el.querySelectorAll('.badge-fini');
+    expect(badges.length).toBe(1);
+    expect(badges[0].textContent).toContain('Terminé');
+    expect(el.querySelectorAll('.etape.fini').length).toBe(1);
+    expect(el.textContent).toContain('1 / 3 terminé(s)');
+    expect(el.textContent).toContain('Revoir');
   });
 
   it('message clair si aucun cours', async () => {

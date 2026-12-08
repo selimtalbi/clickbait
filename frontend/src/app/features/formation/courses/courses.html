@@ -9,6 +9,7 @@
   <ul class="resume" aria-label="Résumé du parcours">
     <li><span class="material-symbols-outlined" aria-hidden="true">menu_book</span>{{ cours().length }} cours</li>
     <li><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ dureeTotale() }} min au total</li>
+    <li><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>{{ nbTermines() }} / {{ cours().length }} terminé(s)</li>
     <li><span class="material-symbols-outlined" aria-hidden="true">quiz</span>Un quiz à la fin de chaque cours</li>
   </ul>
   }
@@ -35,16 +36,22 @@
 } @else {
 <ol class="parcours">
   @for (c of cours(); track c.id; let i = $index) {
-  <li class="etape" [class]="'etape ton-' + (i % 3)">
-    <span class="pastille" aria-hidden="true">{{ i + 1 }}</span>
-    <a class="carte" [routerLink]="['/employe/formations', c.id]" [attr.aria-label]="'Cours ' + (i + 1) + ' : ' + c.titre + ', ' + c.duree + ' minutes'">
+  <li [class]="'etape ton-' + (i % 3) + (termine(c) ? ' fini' : '')">
+    <span class="pastille" aria-hidden="true">
+      @if (termine(c)) { <span class="material-symbols-outlined">check</span> } @else { {{ i + 1 }} }
+    </span>
+    <a class="carte" [routerLink]="['/employe/formations', c.id]"
+       [attr.aria-label]="'Cours ' + (i + 1) + ' : ' + c.titre + ', ' + c.duree + ' minutes' + (termine(c) ? ', terminé' : '')">
       <div class="corps">
         <span class="duree"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ c.duree }} min</span>
+        @if (termine(c)) {
+        <span class="badge-fini"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Terminé</span>
+        }
         <h2>{{ c.titre }}</h2>
         <p>{{ c.description }}</p>
       </div>
       <span class="cta">
-        {{ i === 0 ? 'Commencer' : 'Ouvrir' }}
+        {{ termine(c) ? 'Revoir' : (i === 0 ? 'Commencer' : 'Ouvrir') }}
         <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
       </span>
     </a>

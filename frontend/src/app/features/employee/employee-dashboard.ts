@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { FormationService } from '../formation/formation.service';
+import { SuiviService, RisquePersonnel } from '../employee/suivi/suivi.service';
 
 interface CourseProgress { id: number; title: string; duration: string; progress: number; }
 interface Simulation { campaign: string; date: string; clicked: boolean; }
@@ -48,18 +49,18 @@ interface Simulation { campaign: string; date: string; clicked: boolean; }
       </article>
 
       <article class="stat">
-        <div class="jauge" role="img" [attr.aria-label]="'Score de risque : ' + riskScore + ' sur 100, niveau ' + riskLevel">
+        <div class="jauge" role="img" [attr.aria-label]="'Score de risque : ' + (risque()?.score ?? 'sans objet') + ' sur 100'">
           <svg viewBox="0 0 80 80" aria-hidden="true">
             <circle class="piste" cx="40" cy="40" r="34" />
             <circle class="arc" [class.arc-menthe]="niveau === 'low'" [class.arc-jaune]="niveau === 'mid'"
                     [class.arc-corail]="niveau === 'high'" cx="40" cy="40" r="34" [attr.stroke-dasharray]="dash(riskScore)" />
           </svg>
-          <span class="jauge-valeur">{{ riskScore }}</span>
+          <span class="jauge-valeur">{{ risque()?.score ?? 'S/O' }}</span>
         </div>
         <div class="stat-texte">
           <span class="label">Score de risque</span>
-          <span class="pill" [class.low]="niveau === 'low'" [class.mid]="niveau === 'mid'" [class.high]="niveau === 'high'">
-            Niveau {{ riskLevel.toLowerCase() }}
+          <span class="pill" [class.low]="risque()?.score != null && niveau === 'low'" [class.mid]="risque()?.score != null && niveau === 'mid'" [class.high]="risque()?.score != null && niveau === 'high'">
+            {{ risque()?.score == null ? 'Pas encore de données' : 'Niveau ' + riskLevel.toLowerCase() }}
           </span>
         </div>
       </article>
@@ -103,7 +104,7 @@ interface Simulation { campaign: string; date: string; clicked: boolean; }
     <!-- Simulations -->
     <section class="bloc">
       <div class="head"><h2>Mes dernières simulations</h2></div>
-      @for (s of simulations; track s.campaign) {
+      @for (s of simulations; track $index) {
         <div class="sim">
           <span class="icone" [class.alerte]="s.clicked" [class.ok]="!s.clicked" aria-hidden="true">
             <span class="material-symbols-outlined">{{ s.clicked ? 'warning' : 'verified_user' }}</span>
@@ -231,18 +232,17 @@ interface Simulation { campaign: string; date: string; clicked: boolean; }
 export class EmployeeDashboard implements OnInit {
   private formation = inject(FormationService);
   private auth = inject(AuthService);
+  private suivi = inject(SuiviService);
 
   prenom = signal('');
   // US36 : progression réelle par cours ; US40 : taux de réussite réel (null = « S/O »).
   courses = signal<CourseProgress[]>([]);
   successRate = signal<number | null>(null);
 
-  // TODO (US41 simulations, US42 score de risque) : données de démonstration pour l'instant.
-  simulations: Simulation[] = [
-    { campaign: 'Faux support IT', date: '12 nov. 2026', clicked: true },
-    { campaign: 'Faux colis', date: '5 nov. 2026', clicked: false },
-  ];
-  riskScore = 45;
+  // US41 + US42 : simulations et score de risque réels (recalculés par le serveur à chaque ouverture).
+  private simulationsSig = signal<Simulation[]>([]);
+  readonly risque = signal<RisquePersonnel | null>(null);
+  get simulations() { return this.simulationsSig(); }
 
   // Jauge circulaire : circonférence du cercle de rayon 34
   private readonly circonference = 2 * Math.PI * 34;
@@ -256,6 +256,17 @@ export class EmployeeDashboard implements OnInit {
         ),
     });
     this.formation.statistiques().subscribe({ next: (st) => this.successRate.set(st.tauxReussite) });
+    this.suivi.risque().subscribe({ next: (r) => this.risque.set(r) });
+    this.suivi.simulations().subscribe({
+      next: (list) =>
+        this.simulationsSig.set(
+          list.slice(0, 5).map((s) => ({
+            campaign: s.campagne,
+            date: new Date(s.dateReception).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
+            clicked: s.clique,
+          })),
+        ),
+    });
   }
 
   dash(pourcentage: number) {
@@ -264,6 +275,7 @@ export class EmployeeDashboard implements OnInit {
   }
 
   get clickedCount() { return this.simulations.filter(s => s.clicked).length; }
+  get riskScore() { return this.risque()?.score ?? 0; }
   get riskLevel() { return this.riskScore < 34 ? 'Faible' : this.riskScore < 67 ? 'Moyen' : 'Élevé'; }
   get niveau(): 'low' | 'mid' | 'high' { return this.riskScore < 34 ? 'low' : this.riskScore < 67 ? 'mid' : 'high'; }
 }
