@@ -5,9 +5,8 @@
       <h1>Campagnes</h1>
       <p>Créez, suivez et consultez les résultats de vos simulations.</p>
     </div>
-    <a class="new-button" routerLink="/manager/campagnes/nouvelle">
-      <span class="material-symbols-outlined">add</span> Nouvelle campagne
-    </a>
+    <div class="header-actions"><a class="results" routerLink="/manager/campagnes/evolution"><span class="material-symbols-outlined">trending_up</span> Évolution</a><button class="results report-button" type="button" [disabled]="generationRapport()" (click)="telechargerRapport()"><span class="material-symbols-outlined">picture_as_pdf</span>{{ generationRapport() ? 'Génération…' : 'Télécharger le rapport PDF' }}</button><a class="new-button" routerLink="/manager/campagnes/nouvelle"><span class="material-symbols-outlined">add</span> Nouvelle campagne</a></div>
+    @if (erreurRapport()) { <p class="report-error" role="alert">{{ erreurRapport() }}</p> }
   </header>
 
   @if (resultat(); as r) {
@@ -66,6 +65,11 @@
               </button>
               <button type="button" class="programmer" (click)="demanderProgrammation(campagne)">
                 <span class="material-symbols-outlined">schedule</span> Programmer
+              </button>
+            }
+            @if (campagne.statut === 'EN_COURS') {
+              <button type="button" class="programmer" (click)="demanderTerminaison(campagne)">
+                <span class="material-symbols-outlined">check_circle</span> Terminer
               </button>
             }
             @if (campagne.statut === 'PROGRAMMEE') {
@@ -195,5 +199,13 @@
         </div>
       </div>
     </div>
+  }
+  @if (aTerminer(); as c) {
+    <div class="voile" (click)="annulerTerminaison()"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="titre-terminer" (click)="$event.stopPropagation()">
+      <span class="modal-icone"><span class="material-symbols-outlined">check_circle</span></span><h2 id="titre-terminer">Terminer la campagne ?</h2>
+      <p class="modal-nom">« {{ c.nom }} »</p><p>Cette campagne sera incluse dans l'évolution des résultats. Les clics continueront d'être enregistrés.</p>
+      @if (erreurTerminaison()) { <p class="modal-erreur" role="alert">{{ erreurTerminaison() }}</p> }
+      <div class="modal-actions"><button type="button" class="btn-annuler" [disabled]="terminaison()" (click)="annulerTerminaison()">Annuler</button><button type="button" class="btn-lancer" [disabled]="terminaison()" (click)="confirmerTerminaison()">{{ terminaison() ? 'Terminaison\u2026' : 'Terminer' }}</button></div>
+    </div></div>
   }
 </section>

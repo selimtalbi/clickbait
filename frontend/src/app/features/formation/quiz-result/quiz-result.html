@@ -13,6 +13,21 @@
   <p class="date">Tentative du {{ r.date | date: 'dd/MM/yyyy à HH:mm' }}</p>
 </section>
 
+@if (r.meilleure && r.derniere) {
+<section class="scores" aria-label="Meilleur et dernier scores">
+  <div class="card">
+    <span class="meta">Meilleur score</span>
+    <div class="valeur">{{ r.meilleure.score }} / {{ r.meilleure.total }}</div>
+    <p>{{ r.meilleure.pourcentage }} %</p>
+  </div>
+  <div class="card">
+    <span class="meta">Dernier score</span>
+    <div class="valeur">{{ r.derniere.score }} / {{ r.derniere.total }}</div>
+    <p>{{ r.derniere.pourcentage }} %</p>
+  </div>
+</section>
+}
+
 @if (r.ratees.length === 0) {
 <p class="lead" style="margin-top: 1.5rem">Bravo, aucune erreur !</p>
 } @else {
@@ -30,7 +45,25 @@
 </div>
 }
 
+@if (r.historique.length > 1) {
+<h2 style="margin-top: 2rem">Historique de mes tentatives</h2>
+<ul class="historique">
+  @for (t of r.historique; track t.id) {
+  <li>
+    <a [routerLink]="['/employe/resultats', t.id]" [class.courante]="t.id === r.id">
+      <span>
+        {{ t.date | date: 'dd/MM/yyyy à HH:mm' }}
+        @if (t.id === r.meilleure?.id) { <span class="tag">Meilleur</span> }
+      </span>
+      <strong>{{ t.score }} / {{ t.total }} ({{ t.pourcentage }} %)</strong>
+    </a>
+  </li>
+  }
+</ul>
+}
+
 <div class="actions">
-  <a class="btn btn-main" routerLink="/employe/formations">Retour aux formations</a>
+  <a class="btn btn-main" [routerLink]="['/employe/formations', r.coursId, 'quiz']">Repasser le quiz</a>
+  <a class="btn btn-soft" routerLink="/employe/formations">Retour aux formations</a>
 </div>
 }

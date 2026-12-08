@@ -1,0 +1,70 @@
+<header class="head">
+  <span class="badge"><span class="dot"></span>Vue d'ensemble</span>
+  <h1>Tableau de bord</h1>
+  <p>Suivez la sensibilisation de votre entreprise en un coup d'œil.</p>
+</header>
+
+@if (chargement()) {
+  <div class="kpis" aria-busy="true" aria-live="polite">
+    @for (i of [1, 2, 3, 4]; track i) { <div class="kpi skeleton"></div> }
+  </div>
+} @else if (erreur()) {
+  <div class="note note-error" role="alert">{{ erreur() }}
+    <button type="button" class="btn" (click)="charger()">Réessayer</button>
+  </div>
+} @else if (donnees(); as d) {
+  <section class="kpis" aria-label="Indicateurs clés">
+    <article class="kpi">
+      <span class="material-symbols-outlined">group</span>
+      <strong>{{ d.employes }}</strong>
+      <span class="lbl">Employés actifs</span>
+    </article>
+    <article class="kpi">
+      <span class="material-symbols-outlined">send</span>
+      <strong>{{ d.campagnes }}</strong>
+      <span class="lbl">Campagnes</span>
+    </article>
+    <article class="kpi">
+      <span class="material-symbols-outlined">ads_click</span>
+      <strong>{{ pct(d.tauxClic) }}</strong>
+      <span class="lbl">Taux de clic moyen</span>
+      <small>{{ d.pieges }} piégé(s) · {{ d.envoyes }} email(s) envoyé(s)</small>
+    </article>
+    <article class="kpi">
+      <span class="material-symbols-outlined">school</span>
+      <strong>{{ pct(d.tauxCompletion) }}</strong>
+      <span class="lbl">Taux de complétion</span>
+      @if (d.tauxCompletion === null) { <small>Disponible avec le suivi de progression des cours.</small> }
+    </article>
+  </section>
+
+  <section class="panel">
+    <h2>Évolution du taux de clic</h2>
+    @if (!assezDeDonnees()) {
+      <p class="empty">Terminez au moins 2 campagnes pour voir l'évolution des taux de clic.
+        <a routerLink="/manager/campagnes">Aller aux campagnes</a></p>
+    } @else {
+      @if (d.nombreCampagnesTerminees > evolution().length) {
+        <p class="notice">Affichage des {{ evolution().length }} campagnes terminées les plus récentes.</p>
+      }
+      <svg viewBox="0 0 900 310" role="img" aria-labelledby="t d" preserveAspectRatio="xMidYMid meet">
+        <title id="t">Évolution du taux de clic</title>
+        <desc id="d">Taux de clic par campagne terminée, de la plus ancienne à la plus récente.</desc>
+        @for (g of graduations; track g) {
+          <line x1="70" x2="870" [attr.y1]="y(g)" [attr.y2]="y(g)" class="grid" />
+          <text x="58" [attr.y]="y(g) + 4" class="axis" text-anchor="end">{{ g }}%</text>
+        }
+        @if (points().length > 1) { <path [attr.d]="chemin()" class="line" /> }
+        @for (p of points(); track p.id) {
+          <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" class="point"><title>{{ p.nom }} : {{ p.taux.toFixed(1) }} %</title></circle>
+          <text [attr.x]="p.x" [attr.y]="p.y - 12" class="value" text-anchor="middle">{{ p.taux.toFixed(1) }} %</text>
+        }
+        @for (c of evolution(); track c.id; let i = $index) {
+          <text [attr.x]="x(i, evolution().length)" y="290" class="xlabel" text-anchor="end"
+                [attr.transform]="'rotate(-28 ' + x(i, evolution().length) + ' 290)'">{{ libelle(c.nom) }}<title>{{ c.nom }}</title></text>
+        }
+      </svg>
+      <a class="more" routerLink="/manager/campagnes/evolution">Voir le détail par campagne →</a>
+    }
+  </section>
+}

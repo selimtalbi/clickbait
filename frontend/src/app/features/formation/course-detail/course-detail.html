@@ -8,12 +8,44 @@
   <h1>{{ c.titre }}</h1>
   <p class="lead">{{ c.duree }} min · {{ c.description }}</p>
 
+  <div class="suivi">
+    <div
+      class="progress"
+      role="progressbar"
+      aria-label="Progression dans le cours"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="c.progression.pourcentage"
+    >
+      <span [style.width.%]="c.progression.pourcentage"></span>
+    </div>
+    <p class="suivi-texte">
+      Progression : {{ c.progression.pourcentage }} % ({{ c.progression.terminees }} / {{ c.progression.total }} sections terminées)
+    </p>
+  </div>
+
   @if (section(); as s) {
-    <div class="progress" aria-hidden="true"><span [style.width.%]="pourcentage()"></span></div>
     <article class="card">
       <span class="meta">Section {{ index() + 1 }} / {{ c.sections.length }}</span>
       <h2>{{ s.titre }}</h2>
       <p class="contenu">{{ s.contenu }}</p>
+
+      <div class="section-actions">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-soft]="!s.terminee"
+          [class.btn-done]="s.terminee"
+          [attr.aria-pressed]="s.terminee"
+          [disabled]="marquage()"
+          (click)="basculerTerminee()"
+        >
+          {{ s.terminee ? '✓ Section terminée' : 'Marquer comme terminée' }}
+        </button>
+      </div>
+      @if (erreurMarquage()) {
+        <p class="state state-error" role="alert">{{ erreurMarquage() }}</p>
+      }
     </article>
 
     <div class="actions">
@@ -21,12 +53,21 @@
       @if (!estDerniere()) {
         <button type="button" class="btn btn-main" (click)="suivante()">Suivant</button>
       } @else if (c.quizDisponible) {
-        <a class="btn btn-main" [routerLink]="['/employe/formations', c.id, 'quiz']">Passer le quiz</a>
+        <a class="btn btn-main" [routerLink]="['/employe/formations', c.id, 'quiz']">
+          {{ c.derniere ? 'Repasser le quiz' : 'Passer le quiz' }}
+        </a>
       }
       @if (c.derniereTentativeId) {
         <a class="btn btn-soft" [routerLink]="['/employe/resultats', c.derniereTentativeId]">Mon dernier résultat</a>
       }
     </div>
+
+    @if (c.meilleure && c.derniere) {
+      <p class="resume-quiz">
+        <span>Meilleur score : <strong>{{ c.meilleure.score }} / {{ c.meilleure.total }} ({{ c.meilleure.pourcentage }} %)</strong></span>
+        <span>Dernier score : <strong>{{ c.derniere.score }} / {{ c.derniere.total }} ({{ c.derniere.pourcentage }} %)</strong></span>
+      </p>
+    }
   } @else {
     <p class="state">Ce cours n'a pas encore de contenu.</p>
   }

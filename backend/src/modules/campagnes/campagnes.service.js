@@ -173,6 +173,18 @@ async function deleteCampaign(entrepriseId, id) {
   throw new HttpError(409, 'Une campagne en cours ne peut pas être supprimée.');
 }
 
+// US34 : fermeture manuelle atomique d'une campagne en cours.
+async function terminerCampagne(entrepriseId, id) {
+  const resultat = await prisma.campagne.updateMany({ where: { id, entrepriseId, statut: 'EN_COURS' }, data: { statut: 'TERMINEE' } });
+  if (resultat.count === 0) {
+    const campagne = await prisma.campagne.findFirst({ where: { id, entrepriseId }, select: { statut: true } });
+    if (!campagne) throw new HttpError(404, 'Campagne introuvable.');
+    throw new HttpError(409, 'Seule une campagne en cours peut \u00eatre termin\u00e9e.');
+  }
+  const campagne = await prisma.campagne.findFirst({ where: { id, entrepriseId }, select: { id: true, nom: true } });
+  return { ...campagne, statut: 'TERMINEE' };
+}
+
 // ---- US28 : programmer une campagne ----
 
 function lireDateProgrammation(value, maintenant = new Date()) {
@@ -421,6 +433,24 @@ async function campagneDeLEntreprise(id, entrepriseId) {
   return campagne;
 }
 
+// US30 : helper partag? avec US34, pour garder le m?me arrondi.
+function calculerTauxClic(envoyes, pieges) {
+  return envoyes === 0 ? null : Math.round((pieges / envoyes) * 1000) / 10;
+}
+
+async function evolution(entrepriseId) {
+  const campagnes = await prisma.campagne.findMany({ where: { entrepriseId, statut: 'TERMINEE' }, orderBy: [{ dateLancement: 'asc' }, { id: 'asc' }], select: { id: true, nom: true, dateLancement: true } });
+  if (campagnes.length === 0) return [];
+  const ids = campagnes.map(c => c.id);
+  const [sent, clicked] = await Promise.all([
+    prisma.envoi.groupBy({ by: ['campagneId'], where: { campagneId: { in: ids }, dateEnvoi: { not: null }, erreurEnvoi: null }, _count: { _all: true } }),
+    prisma.envoi.groupBy({ by: ['campagneId'], where: { campagneId: { in: ids }, dateEnvoi: { not: null }, erreurEnvoi: null, clique: true }, _count: { _all: true } }),
+  ]);
+  const sentById = new Map(sent.map(x => [x.campagneId, x._count._all]));
+  const clicksById = new Map(clicked.map(x => [x.campagneId, x._count._all]));
+  return campagnes.map(c => { const envoyes=sentById.get(c.id) ?? 0, pieges=clicksById.get(c.id) ?? 0; return { id:c.id, nom:c.nom, dateLancement:c.dateLancement, envoyes, pieges, tauxClic:calculerTauxClic(envoyes,pieges) }; });
+}
+
 // One definition shared by US29, US30 and US31, so they can never disagree.
 const envoyesWhere = (campagneId) => ({ campagneId, dateEnvoi: { not: null }, erreurEnvoi: null });
 const piegesWhere = (campagneId) => ({ ...envoyesWhere(campagneId), clique: true });
@@ -438,7 +468,7 @@ async function statistiques(campagneId, entrepriseId) {
     prisma.envoi.count({ where: ouvertsWhere(campagneId) }),
   ]);
 
-  const tauxClic = envoyes === 0 ? null : Math.round((pieges / envoyes) * 1000) / 10;
+  const tauxClic = calculerTauxClic(envoyes, pieges);
   const tauxOuverture = envoyes === 0 ? null : Math.round((emailsOuverts / envoyes) * 1000) / 10;
   return { campagne, envoyes, echecs, pieges, tauxClic, emailsOuverts, tauxOuverture };
 }
@@ -530,4 +560,4 @@ async function departementsVulnerables(campagneId, entrepriseId) {
   });
 }
 
-module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, clics, departementsVulnerables };
+module.exports = { createCampaign, getCampaign, updateCampaign, deleteCampaign, programmerCampagne, annulerProgrammation, listCampaigns, apercuLancement, lancerCampagne, lancerCampagneProgrammee, statistiques, evolution, terminerCampagne, clics, departementsVulnerables };

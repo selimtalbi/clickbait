@@ -23,16 +23,15 @@ export class ManagerLayout {
 
   items: RailItem[] = [
     { label: 'Tableau de bord', icon: 'home', route: '/manager' },
-    { label: 'Campagnes', icon: 'send' , route: '/manager/campagnes'},
+    { label: 'Campagnes', icon: 'send', route: '/manager/campagnes' },
     { label: 'Modèles', icon: 'mail', route: '/manager/modeles' },
     { label: 'Départements', icon: 'apartment', route: '/manager/departements' },
     { label: 'Affectation', icon: 'group_add', route: '/manager/affectation' },
     { label: 'Employés', icon: 'group', route: '/manager/employes' },
     { label: 'Managers', icon: 'admin_panel_settings', route: '/manager/managers' },
-    { label: 'Formations', icon: 'school' },
-    { label: 'Activité', icon: 'pulse_alert' },
-    { label: 'Rapports', icon: 'bar_chart' },
-    { label: 'Profile', icon: 'manage_accounts' ,route: '/manager/profile'},
+    { label: 'Rapports', icon: 'bar_chart', route: '/manager/rapports' },
+    { label: 'Profile', icon: 'manage_accounts', route: '/manager/profile' },
+    { label: 'Formations', icon: 'school', route: '/manager/completion' }
   ];
 
   // Mobile et tablette : la barre latérale devient un tiroir ouvert par le bouton ☰
